@@ -30,6 +30,11 @@ docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + fron
 - All API routes live under `/api/v1`. Routes stay thin; DB queries go in `app/services`.
 - Public reads: only `visible` rows, sorted by `order` (experience: newest first by date);
   `Cache-Control: public, max-age=300` via `public_cache` dep. CORS = `FRONTEND_ORIGINS` only.
+- Admin (`/api/v1/admin/*`): every route depends on `get_current_admin` (Bearer access JWT).
+  Refresh JWT is an httpOnly/Secure/SameSite=Strict cookie on `/api/v1/auth`. Logout or password
+  reset bumps `AdminUser.token_version`, revoking all tokens. Login: 5/min/IP (slowapi).
+  New editable resources: add one line to the `_crud_router` loop in `api/routes/admin.py`.
+  Services raise `NotFoundError`/`ConflictError`/`InvalidDataError` -> 404/409/422 in main.py.
 - SQL only through the SQLAlchemy ORM. Every schema change gets an Alembic migration; review
   autogenerate output and use `sa.true()/sa.false()/sa.func.now()` defaults (SQLite + Postgres).
 - Public content comes from the API, never hard-coded in React (PRD FR-1).
@@ -46,6 +51,7 @@ python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"; copy .env.example .env
 alembic upgrade head
 python -m app.seed        # or `portfolio-seed` / `make seed`; idempotent, --update overwrites
+python -m app.create_admin  # owner login from ADMIN_EMAIL / ADMIN_PASSWORD
 uvicorn app.main:app --reload
 ```
 Frontend (http://localhost:5180, proxies /api to :8000):

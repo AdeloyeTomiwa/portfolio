@@ -1,6 +1,6 @@
 # Backend tasks. On Windows without make, run the commands after each target directly
 # (activate .venv first), e.g. `python -m app.seed` or `portfolio-seed`.
-.PHONY: install dev migrate migration seed seed-update test lint format
+.PHONY: install dev migrate migration seed seed-update create-admin test lint format
 
 install:
 	pip install -e ".[dev]"
@@ -20,6 +20,10 @@ seed: migrate
 
 seed-update: migrate
 	python -m app.seed --update
+
+# needs ADMIN_EMAIL and ADMIN_PASSWORD (env or .env)
+create-admin: migrate
+	python -m app.create_admin
 
 test:
 	pytest

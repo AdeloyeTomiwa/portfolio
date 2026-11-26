@@ -1,8 +1,10 @@
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import Field, field_validator
+from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+DEFAULT_JWT_SECRET = "change-me-in-env"  # noqa: S105 - placeholder, rejected in production
 
 
 class Settings(BaseSettings):
@@ -21,11 +23,18 @@ class Settings(BaseSettings):
     # FRONTEND_ORIGINS: comma-separated browser origins allowed by CORS. Nothing else is allowed.
     frontend_origins: str = "http://localhost:5180"
 
-    # Auth (used from week 4). Must be overridden outside development.
-    jwt_secret: str = Field(default="change-me-in-env", min_length=16)
+    # Auth (PRD FR-8). JWT_SECRET must be overridden in production.
+    jwt_secret: SecretStr = Field(default=SecretStr(DEFAULT_JWT_SECRET), min_length=16)
     jwt_algorithm: str = "HS256"
     access_token_minutes: int = 15
     refresh_token_days: int = 7
+    refresh_cookie_name: str = "refresh_token"
+    bcrypt_rounds: int = Field(default=12, ge=4, le=16)
+    login_rate_limit: str = "5/minute"
+
+    # Used only by `python -m app.create_admin`.
+    admin_email: str | None = None
+    admin_password: SecretStr | None = None
 
     @field_validator("frontend_origins")
     @classmethod
@@ -34,9 +43,24 @@ class Settings(BaseSettings):
             raise ValueError("FRONTEND_ORIGINS must list exact origins; '*' is not allowed")
         return value
 
+    @model_validator(mode="after")
+    def _strong_secret_in_production(self) -> Self:
+        if self.environment == "production":
+            secret = self.jwt_secret.get_secret_value()
+            if secret == DEFAULT_JWT_SECRET or len(secret) < 32:
+                raise ValueError(
+                    "Set JWT_SECRET to a random string of 32+ characters in production"
+                )
+        return self
+
     @property
     def frontend_origin_list(self) -> list[str]:
         return [o.strip().rstrip("/") for o in self.frontend_origins.split(",") if o.strip()]
+
+    @property
+    def auth_cookie_path(self) -> str:
+        """The refresh cookie is only sent to the auth endpoints."""
+        return f"{self.api_prefix}/auth"
 
 
 @lru_cache

@@ -11,6 +11,9 @@ import pytest
 _TMP_DIR = Path(tempfile.mkdtemp(prefix="portfolio-tests-"))
 os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP_DIR / 'test.db').as_posix()}"
 os.environ["ENVIRONMENT"] = "test"
+os.environ["BCRYPT_ROUNDS"] = "4"  # fast hashing in tests only
+os.environ.pop("ADMIN_EMAIL", None)
+os.environ.pop("ADMIN_PASSWORD", None)
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
@@ -18,11 +21,16 @@ from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.database import SessionLocal, engine  # noqa: E402
+from app.core.rate_limit import limiter  # noqa: E402
+from app.core.security import hash_password  # noqa: E402
 from app.main import app  # noqa: E402
-from app.models import Base  # noqa: E402
+from app.models import AdminUser, Base  # noqa: E402
 from app.seed import seed  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
+
+ADMIN_EMAIL = "owner@example.com"
+ADMIN_PASSWORD = "correct horse battery staple"
 
 
 @pytest.fixture(scope="session", autouse=True)
@@ -34,16 +42,15 @@ def _migrated_db() -> Iterator[None]:
     engine.dispose()
 
 
+@pytest.fixture(autouse=True)
+def _reset_rate_limits() -> None:
+    limiter.reset()
+
+
 @pytest.fixture
 def client() -> TestClient:
-    return TestClient(app)
-
-
-@pytest.fixture
-def seeded(db: Session) -> Session:
-    """The `db` session with the CV seed data loaded."""
-    seed(db)
-    return db
+    # https so the Secure refresh cookie is stored and sent back, as in a real browser.
+    return TestClient(app, base_url="https://testserver")
 
 
 @pytest.fixture
@@ -58,3 +65,29 @@ def db() -> Iterator[Session]:
             session.execute(table.delete())
         session.commit()
         session.close()
+
+
+@pytest.fixture
+def seeded(db: Session) -> Session:
+    """The `db` session with the CV seed data loaded."""
+    seed(db)
+    return db
+
+
+@pytest.fixture
+def admin(db: Session) -> AdminUser:
+    user = AdminUser(email=ADMIN_EMAIL, password_hash=hash_password(ADMIN_PASSWORD))
+    db.add(user)
+    db.commit()
+    return user
+
+
+def login(client: TestClient) -> dict[str, str]:
+    res = client.post("/api/v1/auth/login", json={"email": ADMIN_EMAIL, "password": ADMIN_PASSWORD})
+    assert res.status_code == 200, res.text
+    return {"Authorization": f"Bearer {res.json()['access_token']}"}
+
+
+@pytest.fixture
+def auth_headers(client: TestClient, admin: AdminUser) -> dict[str, str]:
+    return login(client)

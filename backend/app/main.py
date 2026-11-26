@@ -1,8 +1,25 @@
-from fastapi import FastAPI
+from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from slowapi import _rate_limit_exceeded_handler
+from slowapi.errors import RateLimitExceeded
 
 from app.api.router import api_router
 from app.core.config import get_settings
+from app.core.rate_limit import limiter
+from app.services.errors import ConflictError, InvalidDataError, NotFoundError, ServiceError
+
+_STATUS_FOR_ERROR: dict[type[ServiceError], int] = {
+    NotFoundError: status.HTTP_404_NOT_FOUND,
+    ConflictError: status.HTTP_409_CONFLICT,
+    InvalidDataError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+}
+
+
+async def _service_error_handler(_: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, ServiceError)  # noqa: S101 - registered for ServiceError only
+    code = _STATUS_FOR_ERROR.get(type(exc), status.HTTP_400_BAD_REQUEST)
+    return JSONResponse({"detail": exc.detail}, status_code=code)
 
 
 def create_app() -> FastAPI:
@@ -18,10 +35,14 @@ def create_app() -> FastAPI:
         openapi_url=None if is_prod else "/openapi.json",
     )
 
+    app.state.limiter = limiter
+    app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)  # type: ignore[arg-type]
+    app.add_exception_handler(ServiceError, _service_error_handler)
+
     app.add_middleware(
         CORSMiddleware,
         allow_origins=settings.frontend_origin_list,
-        allow_credentials=True,
+        allow_credentials=True,  # needed for the refresh-token cookie
         allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE"],
         allow_headers=["Authorization", "Content-Type"],
     )
