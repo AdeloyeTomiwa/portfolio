@@ -14,10 +14,13 @@ os.environ["ENVIRONMENT"] = "test"
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402
+from fastapi.testclient import TestClient  # noqa: E402
 from sqlalchemy.orm import Session  # noqa: E402
 
 from app.core.database import SessionLocal, engine  # noqa: E402
+from app.main import app  # noqa: E402
 from app.models import Base  # noqa: E402
+from app.seed import seed  # noqa: E402
 
 BACKEND_DIR = Path(__file__).resolve().parents[1]
 
@@ -29,6 +32,18 @@ def _migrated_db() -> Iterator[None]:
     command.upgrade(cfg, "head")
     yield
     engine.dispose()
+
+
+@pytest.fixture
+def client() -> TestClient:
+    return TestClient(app)
+
+
+@pytest.fixture
+def seeded(db: Session) -> Session:
+    """The `db` session with the CV seed data loaded."""
+    seed(db)
+    return db
 
 
 @pytest.fixture

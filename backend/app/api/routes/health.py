@@ -24,6 +24,7 @@ def health(response: Response, db: Annotated[Session, Depends(get_db)]) -> Healt
         logger.exception("Health check: database unreachable")
         db_status = "error"
 
+    response.headers["Cache-Control"] = "no-store"  # uptime checks must never see a cached answer
     if db_status != "ok":
         response.status_code = status.HTTP_503_SERVICE_UNAVAILABLE
 

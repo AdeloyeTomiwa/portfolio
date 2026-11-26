@@ -133,6 +133,23 @@ class ProjectRead(ReadMeta, ProjectBase):
     pass
 
 
+class ProjectSummaryRead(ReadMeta, OrderedFields):
+    """Project card for GET /projects: everything except the Markdown case-study body."""
+
+    slug: str
+    title: str
+    summary: str
+    role: str | None
+    tech_stack: list[str]
+    live_url: str | None
+    repo_url: str | None
+    images: list[str]
+    metrics: list[str]
+    featured: bool
+    start_date: date | None
+    end_date: date | None
+
+
 # --- Experience --------------------------------------------------------------------------
 
 

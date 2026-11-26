@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field
+from pydantic import Field, field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -18,8 +18,8 @@ class Settings(BaseSettings):
     # SQLite for local dev; docker-compose and production use PostgreSQL.
     database_url: str = "sqlite:///./portfolio.db"
 
-    # Comma-separated list of allowed browser origins.
-    cors_origins: str = "http://localhost:5180"
+    # FRONTEND_ORIGINS: comma-separated browser origins allowed by CORS. Nothing else is allowed.
+    frontend_origins: str = "http://localhost:5180"
 
     # Auth (used from week 4). Must be overridden outside development.
     jwt_secret: str = Field(default="change-me-in-env", min_length=16)
@@ -27,9 +27,16 @@ class Settings(BaseSettings):
     access_token_minutes: int = 15
     refresh_token_days: int = 7
 
+    @field_validator("frontend_origins")
+    @classmethod
+    def _no_wildcard_origin(cls, value: str) -> str:
+        if "*" in value:
+            raise ValueError("FRONTEND_ORIGINS must list exact origins; '*' is not allowed")
+        return value
+
     @property
-    def cors_origin_list(self) -> list[str]:
-        return [o.strip() for o in self.cors_origins.split(",") if o.strip()]
+    def frontend_origin_list(self) -> list[str]:
+        return [o.strip().rstrip("/") for o in self.frontend_origins.split(",") if o.strip()]
 
 
 @lru_cache

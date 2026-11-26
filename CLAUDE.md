@@ -27,7 +27,9 @@ docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + fron
 ## Rules
 - TypeScript `strict`, no `any`; Python type hints everywhere (ruff `ANN` enforces it).
 - Lint/format must pass before commit: ESLint + Prettier (frontend), Ruff check + format (backend).
-- All API routes live under `/api/v1`. Routes stay thin; logic goes in `app/services`.
+- All API routes live under `/api/v1`. Routes stay thin; DB queries go in `app/services`.
+- Public reads: only `visible` rows, sorted by `order` (experience: newest first by date);
+  `Cache-Control: public, max-age=300` via `public_cache` dep. CORS = `FRONTEND_ORIGINS` only.
 - SQL only through the SQLAlchemy ORM. Every schema change gets an Alembic migration; review
   autogenerate output and use `sa.true()/sa.false()/sa.func.now()` defaults (SQLite + Postgres).
 - Public content comes from the API, never hard-coded in React (PRD FR-1).
