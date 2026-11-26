@@ -16,7 +16,7 @@ stack on the CV.
 docker compose up --build
 ```
 
-- Site: http://localhost:5173
+- Site: http://localhost:5180
 - API: http://localhost:8000/api/v1/health
 - API docs: http://localhost:8000/docs
 
@@ -42,7 +42,7 @@ npm install
 npm run dev
 ```
 
-Open http://localhost:5173. The page shows **API ok** when the backend is reachable.
+Open http://localhost:5180. The page shows **API ok** when the backend is reachable.
 
 ## Checks
 

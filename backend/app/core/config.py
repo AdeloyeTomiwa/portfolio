@@ -19,7 +19,7 @@ class Settings(BaseSettings):
     database_url: str = "sqlite:///./portfolio.db"
 
     # Comma-separated list of allowed browser origins.
-    cors_origins: str = "http://localhost:5173"
+    cors_origins: str = "http://localhost:5180"
 
     # Auth (used from week 4). Must be overridden outside development.
     jwt_secret: str = Field(default="change-me-in-env", min_length=16)

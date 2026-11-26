@@ -1,5 +1,5 @@
 # Local development stack: PostgreSQL + FastAPI (hot reload) + Vite (hot reload).
-# Start: docker compose up --build    ->  site http://localhost:5173, API docs http://localhost:8000/docs
+# Start: docker compose up --build    ->  site http://localhost:5180, API docs http://localhost:8000/docs
 services:
   postgres:
     image: postgres:16-alpine
@@ -22,7 +22,7 @@ services:
     environment:
       ENVIRONMENT: development
       DATABASE_URL: postgresql+psycopg://portfolio:portfolio@postgres:5432/portfolio
-      CORS_ORIGINS: http://localhost:5173
+      CORS_ORIGINS: http://localhost:5180
       JWT_SECRET: local-dev-secret-not-for-production
     command: sh -c "alembic upgrade head && uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     ports:
@@ -42,7 +42,7 @@ services:
     environment:
       API_PROXY_TARGET: http://backend:8000
     ports:
-      - '5173:5173'
+      - '5180:5180'
     volumes:
       - ./frontend/src:/app/src
       - ./frontend/public:/app/public

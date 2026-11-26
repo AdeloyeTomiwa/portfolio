@@ -16,7 +16,9 @@ export default defineConfig(({ mode }) => {
       alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) },
     },
     server: {
-      port: 5173,
+      // Fixed port for this project (5173 is used by other local apps). Fail loudly if taken.
+      port: 5180,
+      strictPort: true,
       proxy: {
         '/api': { target: apiTarget, changeOrigin: true },
       },

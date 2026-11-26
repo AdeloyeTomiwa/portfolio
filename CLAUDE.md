@@ -43,7 +43,7 @@ pip install -e ".[dev]"; copy .env.example .env
 alembic upgrade head
 uvicorn app.main:app --reload
 ```
-Frontend (http://localhost:5173, proxies /api to :8000):
+Frontend (http://localhost:5180, proxies /api to :8000):
 ```
 cd frontend
 npm install
