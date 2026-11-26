@@ -19,7 +19,8 @@ accent is deep teal `#0F766E` (never maroon).
 frontend/src/   pages/  components/  lib/api.ts (fetch wrapper)  index.css (@theme tokens)
 backend/app/    main.py (create_app)  core/ (config, database)  api/router.py + api/routes/*
                 models/ (SQLAlchemy, Base in base.py)  schemas/ (Pydantic)  services/ (logic)
-backend/alembic/  migrations       backend/tests/  pytest
+backend/app/seed.py  CV content (single source for seed data)
+backend/alembic/  migrations       backend/tests/  pytest (conftest migrates a temp SQLite)
 docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + frontend
 ```
 
@@ -27,7 +28,8 @@ docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + fron
 - TypeScript `strict`, no `any`; Python type hints everywhere (ruff `ANN` enforces it).
 - Lint/format must pass before commit: ESLint + Prettier (frontend), Ruff check + format (backend).
 - All API routes live under `/api/v1`. Routes stay thin; logic goes in `app/services`.
-- SQL only through the SQLAlchemy ORM. Every schema change gets an Alembic migration.
+- SQL only through the SQLAlchemy ORM. Every schema change gets an Alembic migration; review
+  autogenerate output and use `sa.true()/sa.false()/sa.func.now()` defaults (SQLite + Postgres).
 - Public content comes from the API, never hard-coded in React (PRD FR-1).
 - Secrets only in env vars; update both `.env.example` files when adding a setting.
 - Accessibility: WCAG 2.1 AA, visible focus, respect `prefers-reduced-motion`.
@@ -41,6 +43,7 @@ cd backend
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"; copy .env.example .env
 alembic upgrade head
+python -m app.seed        # or `portfolio-seed` / `make seed`; idempotent, --update overwrites
 uvicorn app.main:app --reload
 ```
 Frontend (http://localhost:5180, proxies /api to :8000):
@@ -49,7 +52,8 @@ cd frontend
 npm install
 npm run dev
 ```
-Everything in Docker (Postgres + API + web): `docker compose up --build`
+Everything in Docker (Postgres + API + web): `docker compose up --build` (migrates + seeds on start).
+Compose Postgres is on host port **5433** (a native Postgres owns 5432).
 
 ## Checks
 - Backend: `ruff check . ; ruff format --check . ; pytest`
