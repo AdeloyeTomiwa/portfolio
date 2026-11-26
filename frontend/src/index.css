@@ -1,0 +1,18 @@
+@import 'tailwindcss';
+
+/* Design tokens from the PRD: one teal accent, Inter + JetBrains Mono, 1120px content width. */
+@theme {
+  --color-accent: #0f766e;
+  --font-sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --container-content: 1120px;
+}
+
+@layer base {
+  html {
+    color-scheme: light dark;
+  }
+  body {
+    @apply bg-white font-sans text-base text-zinc-900 antialiased dark:bg-zinc-950 dark:text-zinc-100;
+  }
+}

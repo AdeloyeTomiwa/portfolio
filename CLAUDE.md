@@ -1,0 +1,56 @@
+# CLAUDE.md
+
+Personal portfolio for **Adeloye Oreoluwa Oluwatomiwa**, Full Stack Software Engineer (Lagos).
+Spec: `docs/PRD.md`. Content source: `docs/CV.pdf` (CV wins over the PRD on facts, e.g. Crestbeam
+Mobile Developer Aug 2025–present; AtGlobal ended Jul 2025). Layout modelled on mrbayo.dev, but
+accent is deep teal `#0F766E` (never maroon).
+
+## Stack
+- **frontend/**: React 19, Vite, TypeScript 5.9 (strict), Tailwind CSS v4, React Router, TanStack
+  Query, React Hook Form + Zod, Framer Motion, react-helmet-async, simple-icons.
+  (TS pinned to 5.9 because typescript-eslint does not support TS 7 yet.)
+- **backend/**: Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 + pydantic-settings,
+  passlib[bcrypt] (bcrypt pinned 4.0.1), python-jose (JWT), slowapi, httpx, pytest, ruff.
+- **DB**: SQLite locally by default; PostgreSQL in docker-compose and production.
+- Planned: Cloudinary (media), Resend (email), Turnstile (spam), Vercel + Render/Railway.
+
+## Layout
+```
+frontend/src/   pages/  components/  lib/api.ts (fetch wrapper)  index.css (@theme tokens)
+backend/app/    main.py (create_app)  core/ (config, database)  api/router.py + api/routes/*
+                models/ (SQLAlchemy, Base in base.py)  schemas/ (Pydantic)  services/ (logic)
+backend/alembic/  migrations       backend/tests/  pytest
+docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + frontend
+```
+
+## Rules
+- TypeScript `strict`, no `any`; Python type hints everywhere (ruff `ANN` enforces it).
+- Lint/format must pass before commit: ESLint + Prettier (frontend), Ruff check + format (backend).
+- All API routes live under `/api/v1`. Routes stay thin; logic goes in `app/services`.
+- SQL only through the SQLAlchemy ORM. Every schema change gets an Alembic migration.
+- Public content comes from the API, never hard-coded in React (PRD FR-1).
+- Secrets only in env vars; update both `.env.example` files when adding a setting.
+- Accessibility: WCAG 2.1 AA, visible focus, respect `prefers-reduced-motion`.
+- Small, focused commits with Conventional Commit messages (`feat:`, `fix:`, `chore:` ...).
+- Add or update tests with every backend change; target 70%+ coverage.
+
+## Run locally (Windows PowerShell; use `source .venv/bin/activate` on macOS/Linux)
+Backend (http://localhost:8000, docs at /docs):
+```
+cd backend
+python -m venv .venv; .\.venv\Scripts\Activate.ps1
+pip install -e ".[dev]"; copy .env.example .env
+alembic upgrade head
+uvicorn app.main:app --reload
+```
+Frontend (http://localhost:5173, proxies /api to :8000):
+```
+cd frontend
+npm install
+npm run dev
+```
+Everything in Docker (Postgres + API + web): `docker compose up --build`
+
+## Checks
+- Backend: `ruff check . ; ruff format --check . ; pytest`
+- Frontend: `npm run lint ; npm run format:check ; npm run build`
