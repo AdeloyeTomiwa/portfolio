@@ -63,6 +63,12 @@ class ProfileRead(ReadMeta, ProfileBase):
     pass
 
 
+class AdminProfileRead(ProfileRead):
+    """Admin view of the profile, with the CV download counter (FR-6)."""
+
+    cv_downloads: int
+
+
 # --- Stat --------------------------------------------------------------------------------
 
 

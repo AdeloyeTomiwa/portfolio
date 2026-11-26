@@ -31,6 +31,8 @@ services:
       - ./backend/app:/app/app
       - ./backend/alembic:/app/alembic
       - ./backend/tests:/app/tests
+      - ./backend/uploads:/app/uploads # local uploads when CLOUDINARY_URL is unset
+      - ./docs:/docs:ro # seed copies /docs/CV.pdf as the initial CV
     depends_on:
       postgres:
         condition: service_healthy

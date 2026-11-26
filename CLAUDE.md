@@ -39,6 +39,10 @@ docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + fron
   `get_turnstile_verifier` (skipped if TURNSTILE_SECRET empty); 5/hour/IP; IP stored only as
   HMAC-SHA256. Emails go through `services/email.py` `EmailSender` as background tasks;
   tests override `get_email_sender` / `get_turnstile_verifier` - never call real services.
+- Uploads (`POST /admin/uploads`): type from magic bytes AND extension (must agree), 5 MB cap,
+  random names. `services/storage.py` `FileStorage`: Cloudinary REST (images get f_auto,q_auto;
+  PDFs go to /raw) or LocalStorage served at `/api/v1/media`. "Download CV" must link to
+  `GET /api/v1/cv` (302 + counts `Profile.cv_downloads`), never to `cv_url` directly.
 - SQL only through the SQLAlchemy ORM. Every schema change gets an Alembic migration; review
   autogenerate output and use `sa.true()/sa.false()/sa.func.now()` defaults (SQLite + Postgres).
 - Public content comes from the API, never hard-coded in React (PRD FR-1).

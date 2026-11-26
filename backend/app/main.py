@@ -1,18 +1,30 @@
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
+from fastapi.staticfiles import StaticFiles
 from slowapi import _rate_limit_exceeded_handler
 from slowapi.errors import RateLimitExceeded
 
 from app.api.router import api_router
 from app.core.config import get_settings
 from app.core.rate_limit import limiter
-from app.services.errors import ConflictError, InvalidDataError, NotFoundError, ServiceError
+from app.services.errors import (
+    ConflictError,
+    FileTooLargeError,
+    InvalidDataError,
+    NotFoundError,
+    ServiceError,
+    StorageError,
+    UnsupportedFileError,
+)
 
 _STATUS_FOR_ERROR: dict[type[ServiceError], int] = {
     NotFoundError: status.HTTP_404_NOT_FOUND,
     ConflictError: status.HTTP_409_CONFLICT,
     InvalidDataError: status.HTTP_422_UNPROCESSABLE_CONTENT,
+    UnsupportedFileError: status.HTTP_415_UNSUPPORTED_MEDIA_TYPE,
+    FileTooLargeError: status.HTTP_413_CONTENT_TOO_LARGE,
+    StorageError: status.HTTP_502_BAD_GATEWAY,
 }
 
 
@@ -48,6 +60,11 @@ def create_app() -> FastAPI:
     )
 
     app.include_router(api_router, prefix=settings.api_prefix)
+
+    if not settings.use_cloudinary:
+        # Dev / offline: serve locally stored uploads. Only admin-uploaded, type-checked files.
+        settings.upload_dir.mkdir(parents=True, exist_ok=True)
+        app.mount(settings.media_path, StaticFiles(directory=settings.upload_dir), name="media")
     return app
 
 

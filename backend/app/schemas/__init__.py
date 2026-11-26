@@ -7,6 +7,7 @@ from app.schemas.contact import (
     ContactTopic,
 )
 from app.schemas.content import (
+    AdminProfileRead,
     EducationCreate,
     EducationRead,
     EducationUpdate,
@@ -30,6 +31,7 @@ from app.schemas.content import (
 )
 
 __all__ = [
+    "AdminProfileRead",
     "AdminUserCreate",
     "AdminUserRead",
     "AdminUserUpdate",

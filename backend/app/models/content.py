@@ -24,6 +24,8 @@ class Profile(IdMixin, TimestampMixin, Base):
     linkedin_url: Mapped[str | None] = mapped_column(String(500))
     photo_url: Mapped[str | None] = mapped_column(String(500))
     cv_url: Mapped[str | None] = mapped_column(String(500))
+    # Incremented by GET /cv (PRD FR-6). Admin-only; not exposed publicly.
+    cv_downloads: Mapped[int] = mapped_column(Integer, default=0, server_default="0")
 
 
 class Stat(IdMixin, TimestampMixin, OrderedMixin, Base):

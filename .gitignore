@@ -15,6 +15,9 @@ htmlcov/
 *.db
 *.sqlite3
 
+# Local uploads (dev storage when CLOUDINARY_URL is unset)
+backend/uploads/
+
 # Node
 node_modules/
 dist/

@@ -13,16 +13,24 @@ import logging
 from collections.abc import Sequence
 from dataclasses import dataclass, field
 from datetime import date
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
+from app.core.config import BACKEND_DIR, get_settings
 from app.core.database import SessionLocal
 from app.models import Education, EducationKind, Experience, Profile, Project, Skill, Stat
 from app.models.base import Base
+from app.services.errors import ServiceError
+from app.services.storage import FileStorage, get_storage
+from app.services.uploads import set_profile_cv, store_upload
 
 logger = logging.getLogger("seed")
+
+# docs/CV.pdf at the repo root (mounted at /docs in docker-compose).
+DEFAULT_CV_PATH = BACKEND_DIR.parent / "docs" / "CV.pdf"
 
 # Facts below come from the CV. Do not add numbers that are not in it.
 
@@ -42,8 +50,7 @@ PROFILE: dict[str, Any] = {
     "email": "adeloyeoluwatomiwa@gmail.com",
     "github_url": "https://github.com/AdeloyeTomiwa",
     "linkedin_url": "https://www.linkedin.com/in/oluwatomiwa-adeloye-a11404278/",
-    "photo_url": None,
-    "cv_url": None,
+    # photo_url and cv_url are deliberately absent so --update never wipes uploads.
 }
 
 STATS: list[dict[str, Any]] = [
@@ -438,16 +445,45 @@ def seed(db: Session, *, update: bool = False) -> SeedResult:
     return result
 
 
+def seed_cv(db: Session, cv_path: Path, storage: FileStorage | None = None) -> str | None:
+    """Upload the CV PDF and set it on the profile, only if no CV is set yet.
+
+    Returns the new CV URL, or None when skipped.
+    """
+    profile = db.scalars(select(Profile).order_by(Profile.id)).first()
+    if profile is None or profile.cv_url:
+        return None
+    if not cv_path.is_file():
+        logger.warning("No CV at %s; skipping. Add it and re-run the seed.", cv_path)
+        return None
+    try:
+        with cv_path.open("rb") as fh:
+            stored = store_upload(
+                storage or get_storage(), cv_path.name, fh, get_settings().max_upload_bytes
+            )
+        set_profile_cv(db, stored)
+    except ServiceError as exc:
+        logger.error("Could not upload CV from %s: %s", cv_path, exc.detail)
+        return None
+    return stored.url
+
+
 def main(argv: Sequence[str] | None = None) -> None:
     parser = argparse.ArgumentParser(description="Seed the portfolio database from the CV.")
     parser.add_argument(
         "--update", action="store_true", help="overwrite existing rows with seed values"
+    )
+    parser.add_argument(
+        "--cv", type=Path, default=DEFAULT_CV_PATH, help=f"CV PDF (default: {DEFAULT_CV_PATH})"
     )
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     with SessionLocal() as db:
         result = seed(db, update=args.update)
+        cv_url = seed_cv(db, args.cv)
+    if cv_url:
+        logger.info("CV uploaded: %s", cv_url)
 
     created = ", ".join(f"{t}={n}" for t, n in result.created.items()) or "nothing"
     updated = ", ".join(f"{t}={n}" for t, n in result.updated.items()) or "nothing"

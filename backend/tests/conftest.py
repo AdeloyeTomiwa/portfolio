@@ -14,7 +14,8 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["BCRYPT_ROUNDS"] = "4"  # fast hashing in tests only
 os.environ.pop("ADMIN_EMAIL", None)
 os.environ.pop("ADMIN_PASSWORD", None)
-for _var in ("TURNSTILE_SECRET", "RESEND_API_KEY", "CONTACT_TO_EMAIL"):
+os.environ["UPLOAD_DIR"] = str(_TMP_DIR / "uploads")
+for _var in ("TURNSTILE_SECRET", "RESEND_API_KEY", "CONTACT_TO_EMAIL", "CLOUDINARY_URL"):
     os.environ[_var] = ""  # never call real services from tests, even if .env has keys
 
 from alembic import command  # noqa: E402
@@ -42,6 +43,13 @@ def _migrated_db() -> Iterator[None]:
     command.upgrade(cfg, "head")
     yield
     engine.dispose()
+
+
+@pytest.fixture
+def tmp_dir() -> Path:
+    """Fresh temp directory. Used instead of pytest's tmp_path, whose shared base folder
+    can be unwritable on Windows machines with several user accounts."""
+    return Path(tempfile.mkdtemp(dir=_TMP_DIR))
 
 
 @pytest.fixture(autouse=True)

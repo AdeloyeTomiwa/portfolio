@@ -1,8 +1,11 @@
 from functools import lru_cache
+from pathlib import Path
 from typing import Literal, Self
 
 from pydantic import Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+BACKEND_DIR = Path(__file__).resolve().parents[2]
 
 DEFAULT_JWT_SECRET = "change-me-in-env"  # noqa: S105 - placeholder, rejected in production
 
@@ -48,6 +51,24 @@ class Settings(BaseSettings):
     contact_to_email: str | None = None
     # Must be on a domain verified in Resend; onboarding@resend.dev only delivers to you.
     email_from: str = "Oluwatomiwa Adeloye <onboarding@resend.dev>"
+
+    # Uploads (PRD FR-11). cloudinary://<api_key>:<api_secret>@<cloud_name>
+    # Unset = files are saved to UPLOAD_DIR and served by the API at /api/v1/media.
+    cloudinary_url: SecretStr | None = None
+    cloudinary_folder: str = "portfolio"
+    upload_dir: Path = BACKEND_DIR / "uploads"
+    max_upload_bytes: int = 5 * 1024 * 1024
+    # Public origin of this API, used to build absolute URLs for locally stored files.
+    # Empty = site-relative URLs like /api/v1/media/abc.png (works via the Vite proxy).
+    public_api_url: str = ""
+
+    @property
+    def media_path(self) -> str:
+        return f"{self.api_prefix}/media"
+
+    @property
+    def use_cloudinary(self) -> bool:
+        return bool(self.cloudinary_url and self.cloudinary_url.get_secret_value())
 
     @property
     def ip_hash_key(self) -> bytes:

@@ -17,3 +17,15 @@ class ConflictError(ServiceError):
 
 class InvalidDataError(ServiceError):
     """-> 422 (data that passes the schema but breaks a rule against stored state)"""
+
+
+class UnsupportedFileError(ServiceError):
+    """-> 415 (file type not allowed, or bytes do not match the extension)"""
+
+
+class FileTooLargeError(ServiceError):
+    """-> 413"""
+
+
+class StorageError(ServiceError):
+    """-> 502 (the storage provider rejected the upload or did not answer)"""

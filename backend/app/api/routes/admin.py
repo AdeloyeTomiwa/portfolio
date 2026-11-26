@@ -17,6 +17,7 @@ from app.models import (
 )
 from app.models.base import Base
 from app.schemas import (
+    AdminProfileRead,
     ContactMessageRead,
     ContactMessageUpdate,
     EducationCreate,
@@ -26,7 +27,6 @@ from app.schemas import (
     ExperienceRead,
     ExperienceUpdate,
     ProfileCreate,
-    ProfileRead,
     ProfileUpdate,
     ProjectCreate,
     ProjectRead,
@@ -117,25 +117,27 @@ def _profile_or_404(db: DbSession) -> Profile:
     return profile
 
 
-@profile_router.get("", response_model=ProfileRead, responses=NOT_FOUND)
-def get_profile(db: DbSession) -> ProfileRead:
-    return ProfileRead.model_validate(_profile_or_404(db))
+@profile_router.get("", response_model=AdminProfileRead, responses=NOT_FOUND)
+def get_profile(db: DbSession) -> AdminProfileRead:
+    return AdminProfileRead.model_validate(_profile_or_404(db))
 
 
 @profile_router.post(
-    "", response_model=ProfileRead, status_code=status.HTTP_201_CREATED, responses=CONFLICT
+    "", response_model=AdminProfileRead, status_code=status.HTTP_201_CREATED, responses=CONFLICT
 )
-def create_profile(body: ProfileCreate, db: DbSession) -> ProfileRead:
+def create_profile(body: ProfileCreate, db: DbSession) -> AdminProfileRead:
     if content.get_profile(db) is not None:
         raise HTTPException(status.HTTP_409_CONFLICT, "Profile already exists; use PUT")
-    return ProfileRead.model_validate(crud.create(db, Profile, body.model_dump()))
+    return AdminProfileRead.model_validate(crud.create(db, Profile, body.model_dump()))
 
 
-@profile_router.put("", response_model=ProfileRead, responses=NOT_FOUND)
-def update_profile(body: ProfileUpdate, db: DbSession) -> ProfileRead:
+@profile_router.put("", response_model=AdminProfileRead, responses=NOT_FOUND)
+def update_profile(body: ProfileUpdate, db: DbSession) -> AdminProfileRead:
     """Partial update: only the fields you send are changed."""
     profile = _profile_or_404(db)
-    return ProfileRead.model_validate(crud.update(db, profile, body.model_dump(exclude_unset=True)))
+    return AdminProfileRead.model_validate(
+        crud.update(db, profile, body.model_dump(exclude_unset=True))
+    )
 
 
 @profile_router.delete("", status_code=status.HTTP_204_NO_CONTENT, responses=NOT_FOUND)
