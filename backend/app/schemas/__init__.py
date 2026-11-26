@@ -1,5 +1,11 @@
 from app.schemas.admin import AdminUserCreate, AdminUserRead, AdminUserUpdate
-from app.schemas.contact import ContactMessageCreate, ContactMessageRead, ContactMessageUpdate
+from app.schemas.contact import (
+    ContactMessageRead,
+    ContactMessageUpdate,
+    ContactRequest,
+    ContactResponse,
+    ContactTopic,
+)
 from app.schemas.content import (
     EducationCreate,
     EducationRead,
@@ -27,9 +33,11 @@ __all__ = [
     "AdminUserCreate",
     "AdminUserRead",
     "AdminUserUpdate",
-    "ContactMessageCreate",
     "ContactMessageRead",
     "ContactMessageUpdate",
+    "ContactRequest",
+    "ContactResponse",
+    "ContactTopic",
     "EducationCreate",
     "EducationRead",
     "EducationUpdate",

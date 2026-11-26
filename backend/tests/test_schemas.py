@@ -5,7 +5,7 @@ from pydantic import ValidationError
 
 from app.schemas import (
     AdminUserRead,
-    ContactMessageCreate,
+    ContactRequest,
     ExperienceUpdate,
     ProfileUpdate,
     ProjectCreate,
@@ -39,10 +39,10 @@ def test_update_schemas_allow_partial_payloads() -> None:
 
 
 def test_contact_message_limit_is_5000_chars() -> None:
-    base = {"name": "Ada", "email": "ada@example.com"}
-    ContactMessageCreate.model_validate({**base, "message": "x" * 5000})
+    base = {"name": "Ada", "email": "ada@example.com", "topic": "Other"}
+    ContactRequest.model_validate({**base, "message": "x" * 5000})
     with pytest.raises(ValidationError):
-        ContactMessageCreate.model_validate({**base, "message": "x" * 5001})
+        ContactRequest.model_validate({**base, "message": "x" * 5001})
 
 
 def test_admin_read_never_exposes_password_hash() -> None:

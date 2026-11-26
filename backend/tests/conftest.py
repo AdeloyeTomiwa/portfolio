@@ -14,6 +14,8 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["BCRYPT_ROUNDS"] = "4"  # fast hashing in tests only
 os.environ.pop("ADMIN_EMAIL", None)
 os.environ.pop("ADMIN_PASSWORD", None)
+for _var in ("TURNSTILE_SECRET", "RESEND_API_KEY", "CONTACT_TO_EMAIL"):
+    os.environ[_var] = ""  # never call real services from tests, even if .env has keys
 
 from alembic import command  # noqa: E402
 from alembic.config import Config  # noqa: E402

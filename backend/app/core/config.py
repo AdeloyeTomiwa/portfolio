@@ -36,6 +36,24 @@ class Settings(BaseSettings):
     admin_email: str | None = None
     admin_password: SecretStr | None = None
 
+    # Contact form (PRD FR-3, FR-4, FR-15).
+    contact_rate_limit: str = "5/hour"
+    # Cloudflare Turnstile secret. Unset = verification skipped (local dev only).
+    turnstile_secret: SecretStr | None = None
+    # Key for the HMAC-SHA256 of visitor IPs. Falls back to JWT_SECRET when unset.
+    ip_hash_secret: SecretStr | None = None
+
+    # Email via Resend. Unset RESEND_API_KEY = emails are logged instead of sent.
+    resend_api_key: SecretStr | None = None
+    contact_to_email: str | None = None
+    # Must be on a domain verified in Resend; onboarding@resend.dev only delivers to you.
+    email_from: str = "Oluwatomiwa Adeloye <onboarding@resend.dev>"
+
+    @property
+    def ip_hash_key(self) -> bytes:
+        secret = self.ip_hash_secret or self.jwt_secret
+        return secret.get_secret_value().encode()
+
     @field_validator("frontend_origins")
     @classmethod
     def _no_wildcard_origin(cls, value: str) -> str:

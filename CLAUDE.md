@@ -35,6 +35,10 @@ docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + fron
   reset bumps `AdminUser.token_version`, revoking all tokens. Login: 5/min/IP (slowapi).
   New editable resources: add one line to the `_crud_router` loop in `api/routes/admin.py`.
   Services raise `NotFoundError`/`ConflictError`/`InvalidDataError` -> 404/409/422 in main.py.
+- Contact (`POST /contact`): honeypot `website_url` -> silent 201, nothing saved; Turnstile via
+  `get_turnstile_verifier` (skipped if TURNSTILE_SECRET empty); 5/hour/IP; IP stored only as
+  HMAC-SHA256. Emails go through `services/email.py` `EmailSender` as background tasks;
+  tests override `get_email_sender` / `get_turnstile_verifier` - never call real services.
 - SQL only through the SQLAlchemy ORM. Every schema change gets an Alembic migration; review
   autogenerate output and use `sa.true()/sa.false()/sa.func.now()` defaults (SQLite + Postgres).
 - Public content comes from the API, never hard-coded in React (PRD FR-1).
