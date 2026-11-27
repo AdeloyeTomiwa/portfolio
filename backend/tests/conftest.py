@@ -20,6 +20,8 @@ os.environ["ENVIRONMENT"] = "test"
 os.environ["BCRYPT_ROUNDS"] = "4"  # fast hashing in tests only
 os.environ.pop("ADMIN_EMAIL", None)
 os.environ.pop("ADMIN_PASSWORD", None)
+for _var in ("GIT_COMMIT", "RENDER_GIT_COMMIT"):
+    os.environ.pop(_var, None)
 os.environ["UPLOAD_DIR"] = str(_TMP_DIR / "uploads")
 for _var in ("TURNSTILE_SECRET", "RESEND_API_KEY", "CONTACT_TO_EMAIL", "CLOUDINARY_URL"):
     os.environ[_var] = ""  # never call real services from tests, even if .env has keys

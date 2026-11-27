@@ -1,3 +1,5 @@
+import logging
+
 from fastapi import FastAPI, Request, status
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
@@ -21,6 +23,8 @@ from app.services.errors import (
     UnsupportedFileError,
 )
 
+logger = logging.getLogger(__name__)
+
 _STATUS_FOR_ERROR: dict[type[ServiceError], int] = {
     NotFoundError: status.HTTP_404_NOT_FOUND,
     ConflictError: status.HTTP_409_CONFLICT,
@@ -41,6 +45,8 @@ def create_app() -> FastAPI:
     settings = get_settings()
     is_prod = settings.environment == "production"
     install_log_redaction(settings)
+    for warning in settings.production_warnings():
+        logger.warning("Production config: %s", warning)
 
     app = FastAPI(
         title=settings.app_name,

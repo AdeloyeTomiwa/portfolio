@@ -39,3 +39,6 @@ Thumbs.db
 test-results/
 playwright-report/
 coverage/
+
+# Vercel CLI
+.vercel/

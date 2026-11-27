@@ -18,7 +18,9 @@ services:
       retries: 10
 
   backend:
-    build: ./backend
+    build:
+      context: ./backend
+      dockerfile: Dockerfile.dev # production image: backend/Dockerfile
     environment:
       ENVIRONMENT: development
       DATABASE_URL: postgresql+psycopg://portfolio:portfolio@postgres:5432/portfolio

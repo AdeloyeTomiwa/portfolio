@@ -1,0 +1,40 @@
+# Render Blueprint for the API (docs/DEPLOY.md, step 4). The database lives on Neon.
+# Values marked `sync: false` are prompted for when the Blueprint is created; set them in the
+# Render dashboard afterwards (Environment tab). Never commit real secrets here.
+services:
+  - type: web
+    name: portfolio-api
+    runtime: docker
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    plan: free # starter ($7/mo) removes the cold start after 15 min idle
+    region: frankfurt # closest Render region to Lagos; match your Neon region
+    healthCheckPath: /api/v1/health/live # no DB query, so Neon can scale to zero
+    # Deploys come from GitHub Actions (.github/workflows/deploy.yml) after the tests pass.
+    autoDeployTrigger: 'off'
+    envVars:
+      - key: ENVIRONMENT
+        value: production
+      - key: DATABASE_URL # Neon *direct* connection string (pooling off), ?sslmode=require
+        sync: false
+      - key: FRONTEND_ORIGINS # https://yourdomain.dev,https://www.yourdomain.dev
+        sync: false
+      - key: PUBLIC_API_URL # https://api.yourdomain.dev
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: IP_HASH_SECRET
+        generateValue: true
+      - key: RESEND_API_KEY
+        sync: false
+      - key: CONTACT_TO_EMAIL
+        sync: false
+      - key: EMAIL_FROM # e.g. Portfolio <hello@yourdomain.dev> (domain verified in Resend)
+        sync: false
+      - key: TURNSTILE_SECRET
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: CLOUDINARY_FOLDER
+        value: portfolio

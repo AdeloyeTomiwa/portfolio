@@ -3,10 +3,12 @@ name: CI
 on:
   push:
   pull_request:
+  workflow_dispatch: # Actions > CI > Run workflow (on main: test + redeploy everything)
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  # Superseded runs are cancelled, except on main: never stop a deploy halfway.
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
 
 permissions:
   contents: read
@@ -128,3 +130,72 @@ jobs:
             frontend/test-results/
             api.log
           retention-days: 7
+
+  # ---- Deploy: pushes to main only, after every job above passed -------------------------
+  # Enabled by the repository variable DEPLOY_ENABLED=true (docs/DEPLOY.md, step 9).
+  deploy-api:
+    name: Deploy API (Render)
+    needs: [backend, frontend, e2e]
+    if: >-
+      (github.event_name == 'push' || github.event_name == 'workflow_dispatch') &&
+      github.ref == 'refs/heads/main' && vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: false
+    steps:
+      - name: Trigger the Render deploy of this commit
+        env:
+          HOOK: ${{ secrets.RENDER_DEPLOY_HOOK_URL }}
+        run: curl -fsS -X POST "${HOOK}&ref=${GITHUB_SHA}" > /dev/null
+      - name: Wait until /health serves this commit
+        env:
+          API_URL: ${{ vars.API_URL }}
+        run: |
+          want="${GITHUB_SHA:0:12}"
+          for i in $(seq 1 60); do
+            got=$(curl -fsS --max-time 10 "$API_URL/api/v1/health" | jq -r .commit || true)
+            echo "attempt $i: serving '${got}', want '${want}'"
+            [ "$got" = "$want" ] && exit 0
+            sleep 15
+          done
+          echo "::error::The API did not come up on ${want} within 15 minutes (check Render logs)"
+          exit 1
+
+  deploy-web:
+    name: Deploy site (Vercel)
+    needs: [deploy-api]
+    runs-on: ubuntu-latest
+    environment: production
+    concurrency:
+      group: deploy-production-web
+      cancel-in-progress: false
+    env:
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      PRERENDER: '1' # a failed pre-render fails the deploy instead of shipping an empty shell
+      PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm install --global vercel@latest
+      # Built here, not on Vercel: the pre-render needs Chrome and reads the live API.
+      - name: Pull Vercel settings and production env vars
+        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
+      - name: Build (npm ci + npm run build in frontend/)
+        run: vercel build --prod --token="$VERCEL_TOKEN"
+      - name: Deploy
+        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - name: Check the live site
+        env:
+          SITE_URL: ${{ vars.SITE_URL }}
+        run: |
+          curl -fsS "$SITE_URL/" | grep -q '<h1' || { echo "::error::home page has no <h1>"; exit 1; }
+          curl -fsS -o /dev/null "$SITE_URL/sitemap.xml"
+          curl -fsS -o /dev/null "$SITE_URL/admin/login"

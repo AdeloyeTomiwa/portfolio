@@ -11,7 +11,7 @@ accent is deep teal `#0F766E` (never maroon).
   (TS pinned to 5.9 because typescript-eslint does not support TS 7 yet.)
 - **backend/**: Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 + pydantic-settings,
   passlib[bcrypt] (bcrypt pinned 4.0.1), python-jose (JWT), slowapi, httpx, pytest, ruff.
-- **DB**: SQLite locally, PostgreSQL in docker-compose/production. Hosting: Vercel + Render/Railway.
+- **DB**: SQLite locally, Postgres in compose/prod. Deploy: docs/DEPLOY.md (backend/Dockerfile).
 
 ## Layout
 ```

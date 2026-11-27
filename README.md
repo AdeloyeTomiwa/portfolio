@@ -57,3 +57,8 @@ npm run lint && npm run format:check && npm run build
 
 - Product requirements: [docs/PRD.md](docs/PRD.md)
 - Project conventions: [CLAUDE.md](CLAUDE.md)
+
+## Deployment
+
+Production runs on Vercel (site), Render (API, `backend/Dockerfile`) and Neon (Postgres).
+Step-by-step setup: [docs/DEPLOY.md](docs/DEPLOY.md). Before sharing the link: [docs/LAUNCH.md](docs/LAUNCH.md).

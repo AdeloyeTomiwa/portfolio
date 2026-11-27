@@ -38,6 +38,25 @@ if (!process.env.SITE_URL && !process.env.VITE_SITE_URL) {
   )
 }
 
+// --- 0. The CSP in vercel.json must allow the API this build talks to -------------------------
+const PUBLIC_API = (process.env.VITE_API_URL ?? '').replace(/\/$/, '')
+const VERCEL_JSON = resolve(DIST, '..', 'vercel.json')
+if (PUBLIC_API && existsSync(VERCEL_JSON)) {
+  const csp = JSON.parse(readFileSync(VERCEL_JSON, 'utf8'))
+    .headers.flatMap((h) => h.headers)
+    .find((h) => h.key === 'Content-Security-Policy')?.value
+  const origin = new URL(PUBLIC_API).origin
+  const directive = (name) => csp?.match(new RegExp(`${name} ([^;]*)`))?.[1].split(/\s+/) ?? []
+  for (const name of ['connect-src', 'img-src']) {
+    if (!directive(name).includes(origin)) {
+      throw new Error(
+        `vercel.json: the Content-Security-Policy ${name} does not allow ${origin} (VITE_API_URL). ` +
+          'Replace api.yourdomain.dev with your API domain.',
+      )
+    }
+  }
+}
+
 // --- 1. Content routes from the API -------------------------------------------------------
 let projects = []
 try {

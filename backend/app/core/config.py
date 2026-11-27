@@ -1,8 +1,9 @@
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Literal, Self
 
-from pydantic import Field, SecretStr, field_validator, model_validator
+from pydantic import AliasChoices, Field, SecretStr, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 BACKEND_DIR = Path(__file__).resolve().parents[2]
@@ -19,6 +20,11 @@ class Settings(BaseSettings):
     app_version: str = "0.1.0"
     environment: Literal["development", "test", "production"] = "development"
     api_prefix: str = "/api/v1"
+    # Commit being served (shown by /health; the deploy job waits for it). Render sets
+    # RENDER_GIT_COMMIT automatically; elsewhere set GIT_COMMIT.
+    git_commit: str = Field(
+        default="", validation_alias=AliasChoices("GIT_COMMIT", "RENDER_GIT_COMMIT")
+    )
 
     # SQLite for local dev; docker-compose and production use PostgreSQL.
     database_url: str = "sqlite:///./portfolio.db"
@@ -75,6 +81,13 @@ class Settings(BaseSettings):
         secret = self.ip_hash_secret or self.jwt_secret
         return secret.get_secret_value().encode()
 
+    @field_validator("database_url")
+    @classmethod
+    def _psycopg_driver(cls, value: str) -> str:
+        """Hosts (Neon, Supabase, Render) hand out postgres:// or postgresql:// URLs; SQLAlchemy
+        needs the driver named, and this project ships psycopg 3."""
+        return re.sub(r"^postgres(?:ql)?://", "postgresql+psycopg://", value.strip())
+
     @field_validator("frontend_origins")
     @classmethod
     def _no_wildcard_origin(cls, value: str) -> str:
@@ -91,6 +104,24 @@ class Settings(BaseSettings):
                     "Set JWT_SECRET to a random string of 32+ characters in production"
                 )
         return self
+
+    def production_warnings(self) -> list[str]:
+        """Settings a production deployment almost certainly needs (logged at startup)."""
+        if self.environment != "production":
+            return []
+        checks = [
+            (self.database_url.startswith("sqlite"), "DATABASE_URL is SQLite: use PostgreSQL"),
+            (not self.use_cloudinary, "CLOUDINARY_URL unset: uploads go to the container disk"),
+            (not self.resend_api_key, "RESEND_API_KEY unset: contact emails are only logged"),
+            (not self.contact_to_email, "CONTACT_TO_EMAIL unset: nobody is notified"),
+            (not self.turnstile_secret, "TURNSTILE_SECRET unset: no spam check on /contact"),
+            (not self.ip_hash_secret, "IP_HASH_SECRET unset: falls back to JWT_SECRET"),
+            (
+                any(o.startswith("http://") for o in self.frontend_origin_list),
+                "FRONTEND_ORIGINS has an http:// origin",
+            ),
+        ]
+        return [message for failed, message in checks if failed]
 
     @property
     def frontend_origin_list(self) -> list[str]:

@@ -1,0 +1,52 @@
+# Daily logical backup of the production Postgres (docs/DEPLOY.md, "Backups").
+# pg_dump -> checked with pg_restore --list -> encrypted (AES-256, passphrase) -> kept as a
+# workflow artifact for 30 days. Neon's own point-in-time restore is the first line of defence;
+# this is the off-site copy that survives losing the Neon project or account.
+#
+# Secrets: BACKUP_DATABASE_URL (Neon *direct* connection string, not the pooled one) and
+#          BACKUP_PASSPHRASE (long random string; store it in your password manager too).
+name: Backup
+
+on:
+  schedule:
+    - cron: '17 2 * * *' # 02:17 UTC (03:17 Lagos) daily
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backup
+  cancel-in-progress: false
+
+jobs:
+  pg-dump:
+    if: vars.DEPLOY_ENABLED == 'true'
+    runs-on: ubuntu-latest
+    environment: production
+    container: postgres:17-alpine # pg_dump must be >= the server's major version
+    steps:
+      - name: Dump, verify, encrypt
+        env:
+          DATABASE_URL: ${{ secrets.BACKUP_DATABASE_URL }}
+          PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          set -eu
+          apk add --no-cache gnupg > /dev/null
+          name="portfolio-$(date -u +%Y-%m-%dT%H%MZ).dump"
+          # SQLAlchemy-style URLs are normalised for libpq.
+          url=$(echo "$DATABASE_URL" | sed 's#^postgresql+psycopg://#postgresql://#')
+          pg_dump --format=custom --no-owner --no-privileges --dbname="$url" --file="$name"
+          tables=$(pg_restore --list "$name" | grep -c 'TABLE DATA' || true)
+          echo "dump: $(du -h "$name" | cut -f1), $tables tables with data"
+          [ "$tables" -ge 5 ] || { echo "::error::dump looks incomplete"; exit 1; }
+          echo "$PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+            --symmetric --cipher-algo AES256 --output "$name.gpg" "$name"
+          rm "$name"
+          mkdir -p out && mv "$name.gpg" out/
+      - uses: actions/upload-artifact@v4
+        with:
+          name: postgres-backup-${{ github.run_id }}
+          path: out/
+          retention-days: 30
+          if-no-files-found: error
