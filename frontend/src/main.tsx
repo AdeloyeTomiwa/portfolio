@@ -4,12 +4,20 @@ import { createRoot } from 'react-dom/client'
 import { HelmetProvider } from 'react-helmet-async'
 import { BrowserRouter } from 'react-router-dom'
 
+import { ApiError } from './api'
 import App from './App.tsx'
 import './index.css'
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 60_000, retry: 1, refetchOnWindowFocus: false },
+    queries: {
+      staleTime: 60_000,
+      refetchOnWindowFocus: false,
+      // Retry network and server errors once; a 4xx (e.g. unknown project slug) won't change.
+      retry: (failureCount, error) =>
+        failureCount < 1 &&
+        !(error instanceof ApiError && error.status >= 400 && error.status < 500),
+    },
   },
 })
 

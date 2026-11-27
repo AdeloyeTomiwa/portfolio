@@ -1,33 +1,27 @@
 import { useRef } from 'react'
 
 import { type Stat, useStats } from '@/api'
-import { Container, ErrorNotice, Skeleton } from '@/components/ui'
+import { ErrorNotice, Skeleton } from '@/components/ui'
 import { useCountUp } from '@/hooks/useCountUp'
 import { useInViewOnce } from '@/hooks/useInView'
 import { cx } from '@/lib/cx'
 
-/** Grey band under the hero with the stats panel (STYLE.md §3). */
-export function StatsBand() {
+/** The stats panel with its loading and error states (STYLE.md §3). Used in the About band. */
+export function StatsPanelBlock() {
   const { data: stats, isPending, isError, refetch, isRefetching } = useStats()
 
-  return (
-    <section aria-label="Key results" className="bg-soft py-8 sm:py-10">
-      <Container>
-        {isPending ? (
-          <StatsSkeleton />
-        ) : isError ? (
-          <ErrorNotice
-            what="the stats"
-            onRetry={() => void refetch()}
-            retrying={isRefetching}
-            className="mx-auto max-w-stats"
-          />
-        ) : stats.length > 0 ? (
-          <StatsPanel stats={stats} />
-        ) : null}
-      </Container>
-    </section>
-  )
+  if (isPending) return <StatsSkeleton />
+  if (isError) {
+    return (
+      <ErrorNotice
+        what="the stats"
+        onRetry={() => void refetch()}
+        retrying={isRefetching}
+        className="mx-auto max-w-stats"
+      />
+    )
+  }
+  return stats.length > 0 ? <StatsPanel stats={stats} /> : null
 }
 
 /** 2 columns on phones, one row from 601px up, with hairline dividers between cells. */
@@ -55,7 +49,7 @@ function StatsPanel({ stats }: { stats: Stat[] }) {
   const inView = useInViewOnce(ref)
 
   return (
-    <dl ref={ref} className={panelClasses(stats.length)}>
+    <dl ref={ref} aria-label="Key results" className={panelClasses(stats.length)}>
       {stats.map((stat, i) => (
         <div key={stat.id} className={cellClasses(i)}>
           <dt className="order-2 mt-1 text-[11.5px] leading-[1.3] text-ink-3 sm:text-[13px]">

@@ -26,6 +26,7 @@ import {
   Textarea,
   ThemeToggle,
 } from '@/components/ui'
+import { Markdown } from '@/components/projects/Markdown'
 
 /** Internal page for checking every UI component in light and dark. Not linked or indexed. */
 export default function StyleguidePage() {
@@ -339,6 +340,12 @@ export default function StyleguidePage() {
           </div>
         </Section>
 
+        <Section title="Case-study Markdown" align="start">
+          <div className="max-w-[760px]">
+            <Markdown>{MARKDOWN_SAMPLE}</Markdown>
+          </div>
+        </Section>
+
         <section aria-label="Marquee demo" className="py-16">
           <Container>
             <h2 className="mb-4 text-2xl tracking-[-0.02em] sm:text-[28px]">Tech marquee</h2>
@@ -352,6 +359,36 @@ export default function StyleguidePage() {
     </>
   )
 }
+
+const MARKDOWN_SAMPLE = `## Problem
+
+The checkout endpoint took **900 ms** at peak. Inline \`code\` and a [link](https://fastapi.tiangolo.com).
+
+- Indexed the orders table
+- Cached product lookups
+
+\`\`\`python
+@router.get("/projects/{slug}")
+def get_project(slug: str, db: DbSession) -> ProjectRead:
+    project = content.get_project_by_slug(db, slug)
+    if project is None:
+        raise HTTPException(404, "Project not found")
+    return ProjectRead.model_validate(project)
+\`\`\`
+
+\`\`\`ts
+export const useProject = (slug: string) =>
+  useQuery({ queryKey: ['projects', slug], queryFn: () => apiGet<Project>(\`/projects/\${slug}\`) })
+\`\`\`
+
+<script>alert('raw HTML is dropped')</script>
+
+| Metric | Before | After |
+|---|---|---|
+| p95 latency | 900 ms | 630 ms |
+
+> Quotes look like this.
+`
 
 const HERO_STACK = [
   'Python',

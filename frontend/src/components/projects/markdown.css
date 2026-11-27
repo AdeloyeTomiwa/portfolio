@@ -1,0 +1,139 @@
+/* Case-study typography (STYLE.md: about text 16/1.6 ink-2, h2/h3 600 with tight tracking). */
+.case-study {
+  color: var(--ink-2);
+  font-size: 16px;
+  line-height: 1.7;
+}
+.case-study > * + * {
+  margin-top: 1em;
+}
+.case-study h2 {
+  margin-top: 2em;
+  color: var(--ink);
+  font-size: 22px;
+  letter-spacing: -0.02em;
+}
+.case-study h3 {
+  margin-top: 1.6em;
+  color: var(--ink);
+  font-size: 18px;
+}
+.case-study h2:first-child,
+.case-study h3:first-child {
+  margin-top: 0;
+}
+.case-study h2 + *,
+.case-study h3 + * {
+  margin-top: 0.6em;
+}
+.case-study a {
+  color: var(--accent-ink);
+  text-underline-offset: 2px;
+}
+.case-study strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.case-study ul,
+.case-study ol {
+  padding-left: 1.25em;
+}
+.case-study ul {
+  list-style: disc;
+}
+.case-study ol {
+  list-style: decimal;
+}
+.case-study li + li {
+  margin-top: 0.35em;
+}
+.case-study li::marker {
+  color: var(--ink-4);
+}
+.case-study blockquote {
+  border-left: 3px solid var(--accent);
+  padding-left: 1em;
+  color: var(--ink-3);
+}
+.case-study hr {
+  border: 0;
+  border-top: 1px solid var(--hair);
+}
+.case-study img {
+  width: 100%;
+  height: auto;
+  border-radius: var(--r-card);
+  box-shadow: var(--elev-card);
+}
+.case-study table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+.case-study th,
+.case-study td {
+  border-bottom: 1px solid var(--hair);
+  padding: 8px 10px;
+  text-align: left;
+}
+.case-study th {
+  color: var(--ink);
+  font-weight: 600;
+}
+.case-study :not(pre) > code {
+  border-radius: 6px;
+  background: var(--fill);
+  padding: 0.15em 0.4em;
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+  color: var(--ink);
+}
+.case-study pre {
+  overflow-x: auto;
+  border-radius: var(--r-card);
+  background: var(--soft);
+  box-shadow: var(--elev-card);
+  padding: 16px 18px;
+  font-size: 13.5px;
+  line-height: 1.6;
+}
+.case-study pre code {
+  font-family: var(--font-mono);
+}
+/* highlight.js: the github theme sets its own background; keep ours. */
+.case-study pre code.hljs {
+  background: transparent;
+  padding: 0;
+}
+
+/* Dark theme token colours (github-dark palette), applied over the light github theme. */
+:root[data-theme='dark'] .case-study .hljs {
+  color: #e6edf3;
+}
+:root[data-theme='dark'] .case-study .hljs-keyword,
+:root[data-theme='dark'] .case-study .hljs-type,
+:root[data-theme='dark'] .case-study .hljs-built_in {
+  color: #ff7b72;
+}
+:root[data-theme='dark'] .case-study .hljs-string,
+:root[data-theme='dark'] .case-study .hljs-regexp {
+  color: #a5d6ff;
+}
+:root[data-theme='dark'] .case-study .hljs-title,
+:root[data-theme='dark'] .case-study .hljs-title.function_ {
+  color: #d2a8ff;
+}
+:root[data-theme='dark'] .case-study .hljs-number,
+:root[data-theme='dark'] .case-study .hljs-literal,
+:root[data-theme='dark'] .case-study .hljs-attr,
+:root[data-theme='dark'] .case-study .hljs-variable {
+  color: #79c0ff;
+}
+:root[data-theme='dark'] .case-study .hljs-comment {
+  color: #8b949e;
+}
+:root[data-theme='dark'] .case-study .hljs-meta,
+:root[data-theme='dark'] .case-study .hljs-tag,
+:root[data-theme='dark'] .case-study .hljs-name {
+  color: #7ee787;
+}

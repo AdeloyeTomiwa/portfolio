@@ -11,6 +11,10 @@ const cardInteractive =
 interface CardProps {
   /** Makes the whole card a link with the hover lift. Internal paths use React Router. */
   href?: string
+  /** Hover lift without making the card a link (for cards holding several links). */
+  interactive?: boolean
+  /** Element for a non-link card, e.g. `article` in a list of projects. */
+  as?: 'div' | 'article' | 'li'
   /** Accessible name for a linked card (defaults to its text content). */
   label?: string
   className?: string
@@ -18,8 +22,21 @@ interface CardProps {
 }
 
 /** Surface with a 1px ring and 14px radius. Compose with CardMedia, CardBody, etc. */
-export function Card({ href, label, className, children }: CardProps) {
-  if (!href) return <div className={cx(cardBase, className)}>{children}</div>
+export function Card({
+  href,
+  interactive = false,
+  as: Tag = 'div',
+  label,
+  className,
+  children,
+}: CardProps) {
+  if (!href) {
+    return (
+      <Tag className={cx(cardBase, interactive && cardInteractive, 'relative', className)}>
+        {children}
+      </Tag>
+    )
+  }
 
   const classes = cx(cardBase, cardInteractive, className)
   if (href.startsWith('/') && !href.startsWith('//')) {
@@ -39,11 +56,14 @@ export function Card({ href, label, className, children }: CardProps) {
 interface CardMediaProps {
   src?: string | null
   alt?: string
+  /** Intrinsic size hints so the browser reserves space (no layout shift). */
+  width?: number
+  height?: number
   className?: string
 }
 
 /** 16:9 image (16:8 on phones). Without `src` it shows the placeholder gradient. */
-export function CardMedia({ src, alt = '', className }: CardMediaProps) {
+export function CardMedia({ src, alt = '', width = 640, height = 360, className }: CardMediaProps) {
   return (
     <div
       className={cx(
@@ -56,6 +76,8 @@ export function CardMedia({ src, alt = '', className }: CardMediaProps) {
         <img
           src={src}
           alt={alt}
+          width={width}
+          height={height}
           loading="lazy"
           decoding="async"
           className="size-full object-cover"
