@@ -2,6 +2,7 @@ import { useRef } from 'react'
 
 import { useInViewOnce } from '@/hooks/useInView'
 import { cx } from '@/lib/cx'
+import { isPrerendering } from '@/lib/site'
 
 interface ProtectedEmailProps {
   /** Address from the API. It is never written into the HTML until a visitor scrolls to it. */
@@ -16,7 +17,8 @@ interface ProtectedEmailProps {
  */
 export function ProtectedEmail({ email, className }: ProtectedEmailProps) {
   const ref = useRef<HTMLSpanElement>(null)
-  const seen = useInViewOnce(ref, 0.5)
+  // Never written into pre-rendered HTML, even though the pre-renderer renders the page.
+  const seen = useInViewOnce(ref, 0.5) && !isPrerendering()
   const [user = '', domain = ''] = email.split('@')
 
   return (

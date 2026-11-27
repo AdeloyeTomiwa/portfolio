@@ -2,6 +2,7 @@ import { LazyMotion, m } from 'framer-motion'
 import type { ReactNode } from 'react'
 
 import { useReducedMotion } from '@/hooks/useReducedMotion'
+import { isPrerendering } from '@/lib/site'
 
 const loadFeatures = () => import('@/lib/motionFeatures').then((mod) => mod.default)
 
@@ -20,7 +21,8 @@ interface RevealProps {
  */
 export function Reveal({ delay = 0, as = 'div', className, children }: RevealProps) {
   const reduced = useReducedMotion()
-  if (reduced) {
+  // Static HTML from the pre-renderer must be fully visible (no JS-driven fade-in).
+  if (reduced || isPrerendering()) {
     const Tag = as
     return <Tag className={className}>{children}</Tag>
   }

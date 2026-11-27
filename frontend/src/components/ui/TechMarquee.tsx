@@ -1,4 +1,5 @@
 import { cx } from '@/lib/cx'
+import { isPrerendering } from '@/lib/site'
 
 import { TechIcon } from './TechIcon'
 
@@ -29,7 +30,8 @@ export function TechMarquee({ items, className }: { items: MarqueeItem[]; classN
           'motion-reduce:w-auto motion-reduce:animate-none motion-reduce:justify-center',
         )}
       >
-        {Array.from({ length: COPIES }, (_, copy) => (
+        {/* Static HTML needs one copy; the app renders all 8 for the seamless loop on load. */}
+        {Array.from({ length: isPrerendering() ? 1 : COPIES }, (_, copy) => (
           <ul
             key={copy}
             aria-hidden={copy > 0 || undefined}

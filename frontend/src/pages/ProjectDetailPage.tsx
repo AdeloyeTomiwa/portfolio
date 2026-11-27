@@ -1,9 +1,9 @@
 import type { ReactNode } from 'react'
-import { Helmet } from 'react-helmet-async'
 import { Link, useParams } from 'react-router-dom'
 
 import { ApiError, type Project, useProject } from '@/api'
 import { Markdown } from '@/components/projects/Markdown'
+import { Seo } from '@/components/Seo'
 import { Badge, Button, Container, ErrorNotice, Skeleton, Tag } from '@/components/ui'
 import { formatDateRange } from '@/lib/dates'
 
@@ -50,13 +50,13 @@ function ProjectContent({ project }: { project: Project }) {
 
   return (
     <>
-      <Helmet>
-        <title>{`${project.title} · Oluwatomiwa Adeloye`}</title>
-        <meta name="description" content={project.summary} />
-        <meta property="og:title" content={project.title} />
-        <meta property="og:description" content={project.summary} />
-        {hero && <meta property="og:image" content={hero} />}
-      </Helmet>
+      <Seo
+        title={`${project.title} · Oluwatomiwa Adeloye`}
+        description={project.summary}
+        path={`/projects/${project.slug}`}
+        image={hero}
+        type="article"
+      />
 
       <header className="mt-5">
         {project.featured && <Badge tone="accent">Featured project</Badge>}

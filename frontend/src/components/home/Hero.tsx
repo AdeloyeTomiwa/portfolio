@@ -1,5 +1,6 @@
 import { useProfile } from '@/api'
 import { Button, ErrorNotice, Skeleton } from '@/components/ui'
+import { track } from '@/lib/analytics'
 
 // Shown until a photo is uploaded in the admin (Profile.photo_url).
 const PLACEHOLDER_PHOTO = '/me.jpg'
@@ -46,7 +47,14 @@ export function Hero() {
           <Button href="#projects" size="lg" fullWidth className="max-lg:w-auto">
             See my work
           </Button>
-          <Button href="#contact" size="lg" variant="secondary" fullWidth className="max-lg:w-auto">
+          <Button
+            href="#contact"
+            size="lg"
+            onClick={() => track('hire_me_click', { location: 'hero' })}
+            variant="secondary"
+            fullWidth
+            className="max-lg:w-auto"
+          >
             Hire me
           </Button>
         </div>

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 
 import { apiUrl, useProfile } from '@/api'
 import { Container, Logo } from '@/components/ui'
+import { track } from '@/lib/analytics'
 import { socialLinks } from '@/lib/socials'
 
 /** Footer (STYLE.md §3): logo + bio, "Work" and "Get in touch" columns, copyright line. */
@@ -26,7 +27,11 @@ export function SiteFooter() {
             <FooterLink href="/#experience">Experience</FooterLink>
             <FooterLink href="/#skills">Skills</FooterLink>
             {profile?.cv_url && (
-              <FooterLink href={apiUrl('/cv')} external>
+              <FooterLink
+                href={apiUrl('/cv')}
+                external
+                onClick={() => track('cv_download', { location: 'footer' })}
+              >
                 Download CV
               </FooterLink>
             )}
@@ -34,7 +39,12 @@ export function SiteFooter() {
 
           <FooterColumn title="Get in touch">
             <FooterLink href="/#contact">Contact</FooterLink>
-            <FooterLink href="/#contact">Hire me</FooterLink>
+            <FooterLink
+              href="/#contact"
+              onClick={() => track('hire_me_click', { location: 'footer' })}
+            >
+              Hire me
+            </FooterLink>
             {socials.map((s) => (
               <FooterLink key={s.kind} href={s.href} external>
                 {s.label}
@@ -63,10 +73,12 @@ function FooterColumn({ title, children }: { title: string; children: ReactNode 
 function FooterLink({
   href,
   external = false,
+  onClick,
   children,
 }: {
   href: string
   external?: boolean
+  onClick?: () => void
   children: ReactNode
 }) {
   return (
@@ -74,6 +86,7 @@ function FooterLink({
       <a
         href={href}
         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+        onClick={onClick}
         className="text-sm text-ink-3 no-underline transition-colors hover:text-accent-ink"
       >
         {children}

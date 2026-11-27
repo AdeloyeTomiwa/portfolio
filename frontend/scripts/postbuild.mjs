@@ -1,0 +1,220 @@
+// Runs after `vite build` (PRD FR-12):
+//   1. robots.txt and sitemap.xml for SITE_URL
+//   2. pre-renders "/" and every /projects/:slug to static HTML so crawlers and link previews
+//      see real content. The page's API data is embedded so the app starts without skeletons.
+//
+// Env:
+//   SITE_URL / VITE_SITE_URL   public origin, e.g. https://oluwatomiwa.dev (required in production)
+//   PRERENDER_API_URL          API to read content from (default VITE_API_URL, else localhost:8000)
+//   PRERENDER=0                skip pre-rendering; PRERENDER=1 make any problem fail the build
+import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
+import { createServer } from 'node:http'
+import { dirname, extname, join, normalize, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+import { findChrome, launchChrome } from './chrome.mjs'
+
+const DIST = resolve(dirname(fileURLToPath(import.meta.url)), '..', 'dist')
+const SITE_URL = (
+  process.env.SITE_URL ||
+  process.env.VITE_SITE_URL ||
+  'http://localhost:5180'
+).replace(/\/$/, '')
+const API_URL = (
+  process.env.PRERENDER_API_URL ||
+  process.env.VITE_API_URL ||
+  'http://localhost:8000'
+).replace(/\/$/, '')
+const MODE = process.env.PRERENDER // "0" = off, "1" = required
+const log = (msg) => console.log(`[postbuild] ${msg}`)
+const fail = (msg) => {
+  if (MODE === '1') throw new Error(msg)
+  log(`WARNING: ${msg}`)
+}
+
+if (!process.env.SITE_URL && !process.env.VITE_SITE_URL) {
+  log(
+    `WARNING: SITE_URL is not set; using ${SITE_URL}. Set it to your domain for production builds.`,
+  )
+}
+
+// --- 1. Content routes from the API -------------------------------------------------------
+let projects = []
+try {
+  const res = await fetch(`${API_URL}/api/v1/projects`)
+  if (!res.ok) throw new Error(`HTTP ${res.status}`)
+  projects = await res.json()
+  log(`${projects.length} projects from ${API_URL}`)
+} catch (err) {
+  fail(
+    `could not read projects from ${API_URL} (${err.message}); sitemap and pre-render cover "/" only`,
+  )
+}
+const routes = ['/', ...projects.map((p) => `/projects/${p.slug}`)]
+
+// The owner's email must never be baked into static HTML (anti-scraping, PRD §9).
+let ownerEmail = ''
+try {
+  ownerEmail = (await (await fetch(`${API_URL}/api/v1/profile`)).json()).email ?? ''
+} catch {
+  /* no profile: nothing to protect */
+}
+
+/** Blank the email in the embedded profile data; the browser re-fetches the profile on load. */
+function redact(state) {
+  for (const query of state?.queries ?? []) {
+    if (query.queryKey?.[0] === 'profile' && query.state?.data?.email) {
+      query.state.data.email = ''
+      query.state.dataUpdatedAt = 0 // mark stale so the real profile is fetched straight away
+    }
+  }
+  return state
+}
+
+// --- 2. robots.txt and sitemap.xml --------------------------------------------------------
+writeFileSync(
+  join(DIST, 'robots.txt'),
+  [
+    'User-agent: *',
+    'Allow: /',
+    'Disallow: /admin',
+    'Disallow: /styleguide',
+    '',
+    `Sitemap: ${SITE_URL}/sitemap.xml`,
+    '',
+  ].join('\n'),
+)
+const today = new Date().toISOString().slice(0, 10)
+const entry = (path, lastmod, priority) =>
+  `  <url>\n    <loc>${SITE_URL}${path}</loc>\n    <lastmod>${lastmod}</lastmod>\n    <priority>${priority}</priority>\n  </url>`
+writeFileSync(
+  join(DIST, 'sitemap.xml'),
+  [
+    '<?xml version="1.0" encoding="UTF-8"?>',
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+    entry('/', today, '1.0'),
+    ...projects.map((p) =>
+      entry(`/projects/${p.slug}`, (p.updated_at ?? today).slice(0, 10), '0.8'),
+    ),
+    '</urlset>',
+    '',
+  ].join('\n'),
+)
+log(`wrote robots.txt and sitemap.xml (${routes.length} URLs) for ${SITE_URL}`)
+
+// --- 3. Pre-render ------------------------------------------------------------------------
+if (MODE === '0') {
+  log('PRERENDER=0: skipping pre-render')
+} else if (!findChrome()) {
+  fail('Chrome not found (set CHROME_PATH); skipping pre-render, pages stay client-rendered')
+} else if (projects.length === 0 && MODE !== '1') {
+  fail('no API content; skipping pre-render rather than snapshotting empty pages')
+} else {
+  await prerender(routes)
+}
+
+async function prerender(paths) {
+  // Keep the untouched SPA shell: unknown routes (admin, 404) must be served from it, not
+  // from the pre-rendered home page. Point your host's SPA fallback at /app-shell.html.
+  copyFileSync(join(DIST, 'index.html'), join(DIST, 'app-shell.html'))
+  const shell = readFileSync(join(DIST, 'app-shell.html'))
+  const server = await serveDist(shell)
+  const origin = `http://localhost:${server.address().port}`
+  // --disable-web-security: a production build calls the API on its own origin (CORS).
+  const chrome = await launchChrome({ args: ['--disable-web-security'] })
+  try {
+    await chrome.send('Emulation.setDeviceMetricsOverride', {
+      width: 1280,
+      height: 900,
+      deviceScaleFactor: 1,
+      mobile: false,
+    })
+    await chrome.send('Page.addScriptToEvaluateOnNewDocument', {
+      source: 'window.__PRERENDER__ = true',
+    })
+    for (const path of paths) {
+      await chrome.send('Page.navigate', { url: origin + path })
+      await waitUntilSettled(chrome)
+      const { html, state, title } = await chrome.evaluate(`(() => {
+        document.documentElement.removeAttribute('data-theme') // re-applied before paint on load
+        return {
+          html: '<!doctype html>\\n' + document.documentElement.outerHTML,
+          state: JSON.stringify(window.__getQueryState ? window.__getQueryState() : null),
+          title: document.title,
+        }
+      })()`)
+      const safeState = JSON.stringify(redact(JSON.parse(state))).replace(/</g, '\\u003c') // never close the <script>
+      if (ownerEmail && html.includes(ownerEmail)) {
+        throw new Error(`${path}: the owner's email address appears in the rendered HTML`)
+      }
+      const out = html.replace(
+        '</body>',
+        `<script>window.__QUERY_STATE__=${safeState}</script></body>`,
+      )
+      const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html')
+      mkdirSync(dirname(file), { recursive: true })
+      writeFileSync(file, out)
+      log(`pre-rendered ${path} -> ${file.replace(DIST, 'dist')} ("${title}")`)
+    }
+  } finally {
+    chrome.close()
+    server.close()
+  }
+}
+
+/** Wait until loading skeletons are gone and the DOM stops changing (max 20 s). */
+async function waitUntilSettled(chrome) {
+  const started = Date.now()
+  let last = -1
+  let stable = 0
+  while (Date.now() - started < 20000) {
+    await new Promise((r) => setTimeout(r, 250))
+    const { size, loading } = await chrome.evaluate(`({
+      size: document.body.innerHTML.length,
+      loading: !!document.querySelector('main [role=status][aria-label^="Loading"], main [aria-busy="true"]') || !document.querySelector('main h1'),
+    })`)
+    stable = !loading && size === last ? stable + 1 : 0
+    last = size
+    if (stable >= 3) return
+  }
+  fail('page did not settle within 20 s; snapshot may be incomplete')
+}
+
+/** Static server for dist/ with SPA fallback and an /api proxy (used only while pre-rendering). */
+function serveDist(shell) {
+  const types = {
+    '.html': 'text/html',
+    '.js': 'text/javascript',
+    '.css': 'text/css',
+    '.svg': 'image/svg+xml',
+    '.png': 'image/png',
+    '.jpg': 'image/jpeg',
+    '.woff2': 'font/woff2',
+    '.json': 'application/json',
+    '.xml': 'application/xml',
+    '.txt': 'text/plain',
+  }
+  const server = createServer(async (req, res) => {
+    const url = new URL(req.url, 'http://localhost')
+    if (url.pathname.startsWith('/api/')) {
+      try {
+        const upstream = await fetch(API_URL + url.pathname + url.search)
+        res.writeHead(upstream.status, {
+          'content-type': upstream.headers.get('content-type') ?? 'application/json',
+        })
+        res.end(Buffer.from(await upstream.arrayBuffer()))
+      } catch {
+        res.writeHead(502).end()
+      }
+      return
+    }
+    const file = normalize(join(DIST, decodeURIComponent(url.pathname)))
+    if (file.startsWith(DIST) && existsSync(file) && extname(file)) {
+      res.writeHead(200, { 'content-type': types[extname(file)] ?? 'application/octet-stream' })
+      res.end(readFileSync(file))
+    } else {
+      res.writeHead(200, { 'content-type': 'text/html' }).end(shell)
+    }
+  })
+  return new Promise((resolve) => server.listen(0, () => resolve(server)))
+}

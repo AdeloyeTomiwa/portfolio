@@ -4,6 +4,7 @@ import { useForm, useWatch } from 'react-hook-form'
 
 import { ApiError, type ContactTopic, useSendContact } from '@/api'
 import { Button, Input, Select, Textarea } from '@/components/ui'
+import { track } from '@/lib/analytics'
 import { cx } from '@/lib/cx'
 
 import {
@@ -77,6 +78,7 @@ export default function ContactForm() {
       })
       reset(EMPTY_FORM)
       setStatus({ kind: 'success' })
+      track('contact_submit', { topic: values.topic })
     } catch (err) {
       setStatus(
         describeError(err, (field, message) => {

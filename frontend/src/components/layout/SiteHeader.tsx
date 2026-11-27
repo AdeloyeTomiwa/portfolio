@@ -1,9 +1,10 @@
 import { type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
 
 import { apiUrl, useProfile } from '@/api'
-import { Button, Container, Logo } from '@/components/ui'
+import { Button, Container, Logo, ThemeSwitch } from '@/components/ui'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { useScrolled } from '@/hooks/useScrolled'
+import { track } from '@/lib/analytics'
 import { cx } from '@/lib/cx'
 
 const NAV_LINKS = [
@@ -121,29 +122,40 @@ export function SiteHeader() {
                 href={CV_URL}
                 target="_blank"
                 rel="noopener"
+                onClick={() => track('cv_download', { location: 'header' })}
                 className="inline-flex h-8 items-center gap-1.5 rounded-nav px-[11px] text-sm font-medium whitespace-nowrap text-ink-2 no-underline transition-colors hover:bg-fill hover:text-ink"
               >
                 <DownloadIcon />
                 Download CV
               </a>
             )}
-            <Button href="/#contact" size="sm" className="ml-1.5">
+            <ThemeSwitch className="ml-1" />
+            <Button
+              href="/#contact"
+              size="sm"
+              className="ml-1"
+              onClick={() => track('hire_me_click', { location: 'header' })}
+            >
               Hire me
             </Button>
           </nav>
 
-          {/* Mobile menu toggle */}
-          <button
-            ref={toggleRef}
-            type="button"
-            aria-expanded={open}
-            aria-controls={menuId}
-            aria-label={open ? 'Close menu' : 'Open menu'}
-            onClick={() => setOpen((o) => !o)}
-            className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-fill lg:hidden"
-          >
-            <MenuIcon open={open} />
-          </button>
+          <div className="flex items-center gap-1 lg:hidden">
+            <ThemeSwitch />
+
+            {/* Mobile menu toggle */}
+            <button
+              ref={toggleRef}
+              type="button"
+              aria-expanded={open}
+              aria-controls={menuId}
+              aria-label={open ? 'Close menu' : 'Open menu'}
+              onClick={() => setOpen((o) => !o)}
+              className="inline-flex size-9 cursor-pointer items-center justify-center rounded-full text-ink hover:bg-fill lg:hidden"
+            >
+              <MenuIcon open={open} />
+            </button>
+          </div>
         </Container>
 
         {/* Mobile menu */}
@@ -174,14 +186,26 @@ export function SiteHeader() {
                 href={CV_URL}
                 target="_blank"
                 rel="noopener"
-                onClick={() => close()}
+                onClick={() => {
+                  track('cv_download', { location: 'menu' })
+                  close()
+                }}
                 className="relative flex h-12 items-center gap-2 px-1.5 text-base font-medium text-ink no-underline before:absolute before:inset-x-1.5 before:top-0 before:h-px before:bg-hair"
               >
                 <DownloadIcon />
                 Download CV
               </a>
             )}
-            <Button href="/#contact" size="lg" fullWidth className="mt-3" onClick={() => close()}>
+            <Button
+              href="/#contact"
+              size="lg"
+              fullWidth
+              className="mt-3"
+              onClick={() => {
+                track('hire_me_click', { location: 'menu' })
+                close()
+              }}
+            >
               Hire me
             </Button>
           </Container>
