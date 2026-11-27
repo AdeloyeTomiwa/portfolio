@@ -9,6 +9,8 @@ import NotFoundPage from './pages/NotFoundPage.tsx'
 // Lazy routes: the detail page carries Markdown + code highlighting; the styleguide is internal.
 const ProjectDetailPage = lazy(() => import('./pages/ProjectDetailPage.tsx'))
 const StyleguidePage = lazy(() => import('./pages/StyleguidePage.tsx'))
+// The whole admin panel is one lazy chunk: public visitors never download it.
+const AdminApp = lazy(() => import('./admin/AdminApp.tsx'))
 
 function PageFallback() {
   return (
@@ -33,6 +35,14 @@ export default function App() {
         />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
+      <Route
+        path="/admin/*"
+        element={
+          <Suspense fallback={null}>
+            <AdminApp />
+          </Suspense>
+        }
+      />
       <Route
         path="/styleguide"
         element={

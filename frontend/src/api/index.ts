@@ -1,4 +1,13 @@
-export { API_BASE, ApiError, apiGet, apiPost, apiUrl, type FieldError } from './client'
+export {
+  API_BASE,
+  ApiError,
+  apiGet,
+  apiPost,
+  apiRequest,
+  apiUrl,
+  type FieldError,
+  type RequestOptions,
+} from './client'
 export {
   queryKeys,
   useEducation,

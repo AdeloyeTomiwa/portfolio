@@ -78,3 +78,41 @@ export async function apiGet<T>(path: string, signal?: AbortSignal): Promise<T> 
   if (!res.ok) throw await readError(res, `GET ${path}`)
   return (await res.json()) as T
 }
+
+export interface RequestOptions {
+  method?: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE'
+  /** JSON body (ignored when `form` is set). */
+  json?: unknown
+  /** Multipart body, e.g. a file upload. */
+  form?: FormData
+  /** Bearer access token. */
+  token?: string | null
+  signal?: AbortSignal
+}
+
+/**
+ * General request used by the admin panel. Always sends cookies (`credentials: 'include'`)
+ * so the httpOnly refresh cookie reaches /auth/* when the API is on another origin.
+ * Returns undefined for 204 No Content.
+ */
+export async function apiRequest<T>(path: string, opts: RequestOptions = {}): Promise<T> {
+  const method = opts.method ?? 'GET'
+  const headers: Record<string, string> = { Accept: 'application/json' }
+  if (opts.token) headers.Authorization = `Bearer ${opts.token}`
+  let body: BodyInit | undefined
+  if (opts.form) body = opts.form
+  else if (opts.json !== undefined) {
+    headers['Content-Type'] = 'application/json'
+    body = JSON.stringify(opts.json)
+  }
+  const res = await send(path, {
+    method,
+    headers,
+    body,
+    signal: opts.signal,
+    credentials: 'include',
+  })
+  if (!res.ok) throw await readError(res, `${method} ${path}`)
+  if (res.status === 204) return undefined as T
+  return (await res.json()) as T
+}
