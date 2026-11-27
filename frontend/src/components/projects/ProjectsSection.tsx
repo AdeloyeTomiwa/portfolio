@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 
 import { useProjects } from '@/api'
-import { ErrorNotice, Section, SkeletonCard } from '@/components/ui'
+import { ErrorNotice, Reveal, Section, SkeletonCard } from '@/components/ui'
 
 import { ProjectCard } from './ProjectCard'
 
@@ -41,10 +41,10 @@ export function ProjectsSection() {
         <p className="text-center text-ink-3">Projects are on their way.</p>
       ) : (
         <ul className={GRID}>
-          {projects.map((project) => (
-            <li key={project.id} className={ITEM}>
+          {projects.map((project, i) => (
+            <Reveal as="li" key={project.id} delay={Math.min(i, 3) * 0.05} className={ITEM}>
               <ProjectCard project={project} />
-            </li>
+            </Reveal>
           ))}
         </ul>
       )}
