@@ -46,6 +46,8 @@ docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + fron
 - SQL only through the SQLAlchemy ORM. Every schema change gets an Alembic migration; review
   autogenerate output and use `sa.true()/sa.false()/sa.func.now()` defaults (SQLite + Postgres).
 - Public content comes from the API, never hard-coded in React (PRD FR-1).
+- UI: follow docs/STYLE.md. Use tokens (`bg-canvas`, `text-ink-3`, `bg-accent`, `shadow-card`...)
+  and `components/ui`; no raw hex in components. Check new pieces on `/styleguide`.
 - Secrets only in env vars; update both `.env.example` files when adding a setting.
 - Accessibility: WCAG 2.1 AA, visible focus, respect `prefers-reduced-motion`.
 - Small, focused commits with Conventional Commit messages (`feat:`, `fix:`, `chore:` ...).

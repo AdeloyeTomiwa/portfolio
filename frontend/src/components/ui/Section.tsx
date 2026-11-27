@@ -1,0 +1,70 @@
+import { type ReactNode, useId } from 'react'
+
+import { cx } from '@/lib/cx'
+
+import { Container } from './Container'
+
+interface SectionProps {
+  /** Anchor for the nav (e.g. "projects"); scroll offset clears the sticky header. */
+  id?: string
+  /** Small accent line above the title. */
+  eyebrow?: ReactNode
+  title?: ReactNode
+  description?: ReactNode
+  /** `canvas` = white, `soft` = grey band. Alternate them down the page. */
+  tone?: 'canvas' | 'soft'
+  align?: 'center' | 'start'
+  /** Content under the grid, e.g. an "All projects ›" link. */
+  footer?: ReactNode
+  className?: string
+  children?: ReactNode
+}
+
+/** Full-width band with 72px vertical padding (64px at <=1000px) and an optional heading. */
+export function Section({
+  id,
+  eyebrow,
+  title,
+  description,
+  tone = 'canvas',
+  align = 'center',
+  footer,
+  className,
+  children,
+}: SectionProps) {
+  const titleId = useId()
+  const centered = align === 'center'
+
+  return (
+    <section
+      id={id}
+      aria-labelledby={title ? titleId : undefined}
+      className={cx('py-16 lg:py-[72px]', tone === 'soft' ? 'bg-soft' : 'bg-canvas', className)}
+    >
+      <Container>
+        {(title || eyebrow || description) && (
+          <header
+            className={cx(
+              'mb-3.5 max-w-section-head sm:mb-[22px]',
+              centered && 'mx-auto text-center',
+            )}
+          >
+            {eyebrow && (
+              <span className="mb-2.5 block text-sm font-medium text-accent-ink">{eyebrow}</span>
+            )}
+            {title && (
+              <h2 id={titleId} className="text-2xl tracking-[-0.02em] sm:text-[28px]">
+                {title}
+              </h2>
+            )}
+            {description && <p className="mt-2.5 text-base text-ink-3">{description}</p>}
+          </header>
+        )}
+        {children}
+        {footer && (
+          <div className={cx('mt-[22px] lg:mt-6', centered && 'text-center')}>{footer}</div>
+        )}
+      </Container>
+    </section>
+  )
+}

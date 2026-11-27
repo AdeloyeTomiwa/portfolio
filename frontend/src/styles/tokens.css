@@ -1,0 +1,120 @@
+/*
+ * Design tokens (see docs/STYLE.md). Values match mrbayo.dev except the accent (teal, per PRD).
+ * Theme: follows the system; html[data-theme="light"|"dark"] overrides it (set in index.html).
+ * Tailwind utilities read these through @theme inline in index.css, so dark mode needs no
+ * `dark:` classes in components.
+ */
+
+:root {
+  color-scheme: light;
+
+  /* Surfaces */
+  --canvas: #ffffff;
+  --soft: #f5f5f7;
+  --surface: #ffffff;
+  --fill: #eff1f4;
+  --fill-hover: #e6e9ee;
+  --header-bg: #ffffffd1;
+
+  /* Text */
+  --ink: #1d1d1f;
+  --ink-2: #48484a;
+  --ink-3: #6e6e73;
+  --ink-4: #a1a1a6;
+  --hair: #00000014;
+
+  /* Accent (reference uses maroon #690202; ours is the PRD's deep teal) */
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-ink: #0f766e;
+  --accent-soft: #0f766e14;
+  --focus-ring: #0f766e29;
+
+  /* Status */
+  --danger: #e5484d;
+  --danger-ink: #d02b30;
+  --danger-soft: #e5484d1a;
+  --success: #1daa61;
+  --success-ink: #15803d;
+  --success-soft: #1daa611f;
+
+  /* Elevation */
+  --elev-card: 0 0 0 1px #0000000f, 0 1px 2px #0000000a;
+  --elev-card-hover: 0 0 0 1px #0000000f, 0 10px 28px #00000014;
+  --elev-float: 0 14px 40px #00000029, 0 2px 8px #0000000f;
+
+  /* Shape and layout */
+  --r-card: 14px;
+  --r-field: 10px;
+  --r-nav: 8px;
+  --head-h: 56px;
+  --content-width: 1100px;
+  --hero-width: 1040px;
+
+  /* Media placeholder gradient (card media without an image) */
+  --media-placeholder: linear-gradient(160deg, #b7c2d6 0%, #8e9bb4 100%);
+}
+
+/* Dark theme (my design; the reference has none). Shared by the explicit override and the
+   no-JS system fallback below. Keep the two blocks identical. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --canvas: #0b0b0c;
+  --soft: #141416;
+  --surface: #1a1a1d;
+  --fill: #242428;
+  --fill-hover: #2e2e33;
+  --header-bg: #0b0b0cd1;
+  --ink: #f5f5f7;
+  --ink-2: #d1d1d6;
+  --ink-3: #a1a1a6;
+  --ink-4: #6e6e73;
+  --hair: #ffffff1a;
+  --accent: #0f766e;
+  --accent-hover: #115e59;
+  --accent-ink: #2dd4bf;
+  --accent-soft: #2dd4bf1f;
+  --focus-ring: #2dd4bf40;
+  --danger: #ff6369;
+  --danger-ink: #ff8589;
+  --danger-soft: #ff63691f;
+  --success: #3dd68c;
+  --success-ink: #4ade80;
+  --success-soft: #3dd68c1f;
+  --elev-card: 0 0 0 1px #ffffff14, 0 1px 2px #00000066;
+  --elev-card-hover: 0 0 0 1px #ffffff1f, 0 10px 28px #00000080;
+  --elev-float: 0 14px 40px #00000099, 0 2px 8px #00000066;
+  --media-placeholder: linear-gradient(160deg, #3a4150 0%, #262b36 100%);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme='light']) {
+    color-scheme: dark;
+    --canvas: #0b0b0c;
+    --soft: #141416;
+    --surface: #1a1a1d;
+    --fill: #242428;
+    --fill-hover: #2e2e33;
+    --header-bg: #0b0b0cd1;
+    --ink: #f5f5f7;
+    --ink-2: #d1d1d6;
+    --ink-3: #a1a1a6;
+    --ink-4: #6e6e73;
+    --hair: #ffffff1a;
+    --accent: #0f766e;
+    --accent-hover: #115e59;
+    --accent-ink: #2dd4bf;
+    --accent-soft: #2dd4bf1f;
+    --focus-ring: #2dd4bf40;
+    --danger: #ff6369;
+    --danger-ink: #ff8589;
+    --danger-soft: #ff63691f;
+    --success: #3dd68c;
+    --success-ink: #4ade80;
+    --success-soft: #3dd68c1f;
+    --elev-card: 0 0 0 1px #ffffff14, 0 1px 2px #00000066;
+    --elev-card-hover: 0 0 0 1px #ffffff1f, 0 10px 28px #00000080;
+    --elev-float: 0 14px 40px #00000099, 0 2px 8px #00000066;
+    --media-placeholder: linear-gradient(160deg, #3a4150 0%, #262b36 100%);
+  }
+}
