@@ -12,11 +12,11 @@ export function SiteFooter() {
   const year = new Date().getFullYear()
 
   return (
-    <footer className="bg-canvas pt-10 pb-7 shadow-[inset_0_1px_0_var(--hair)]">
+    <footer className="render-offscreen bg-canvas pt-10 pb-7 shadow-[inset_0_1px_0_var(--hair)]">
       <Container>
         <div className="grid grid-cols-2 gap-6 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-8">
           <div className="col-span-2 sm:col-span-1">
-            <a href="/" aria-label="Oluwatomiwa Adeloye, home" className="inline-block">
+            <a href="/" className="inline-block">
               <Logo />
             </a>
             {profile && <p className="mt-3 max-w-[40ch] text-sm text-ink-3">{profile.headline}</p>}

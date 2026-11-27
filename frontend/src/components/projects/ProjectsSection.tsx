@@ -24,7 +24,7 @@ export function ProjectsSection() {
   )
 
   return (
-    <Section id="projects" title="Things I have built">
+    <Section id="projects" offscreen title="Things I have built">
       {isPending ? (
         <div role="status" aria-label="Loading projects" className={GRID}>
           {[0, 1, 2].map((i) => (

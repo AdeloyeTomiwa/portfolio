@@ -1,10 +1,9 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 
 import { type Stat, useStats } from '@/api'
 import { ErrorNotice, Skeleton } from '@/components/ui'
-import { useCountUp } from '@/hooks/useCountUp'
-import { useInViewOnce } from '@/hooks/useInView'
 import { cx } from '@/lib/cx'
+import { isPrerendering } from '@/lib/site'
 
 /** The stats panel with its loading and error states (STYLE.md §3). Used in the About band. */
 export function StatsPanelBlock() {
@@ -45,18 +44,15 @@ function cellClasses(index: number) {
 }
 
 function StatsPanel({ stats }: { stats: Stat[] }) {
-  const ref = useRef<HTMLDListElement>(null)
-  const inView = useInViewOnce(ref)
-
   return (
-    <dl ref={ref} aria-label="Key results" className={panelClasses(stats.length)}>
+    <dl aria-label="Key results" className={panelClasses(stats.length)}>
       {stats.map((stat, i) => (
         <div key={stat.id} className={cellClasses(i)}>
           <dt className="order-2 mt-1 text-[11.5px] leading-[1.3] text-ink-3 sm:text-[13px]">
             {stat.label}
           </dt>
           <dd className="text-2xl leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums sm:text-[28px]">
-            <CountUp value={stat.value} suffix={stat.suffix} start={inView} />
+            <CountUp value={stat.value} suffix={stat.suffix} />
           </dd>
         </div>
       ))}
@@ -64,19 +60,59 @@ function StatsPanel({ stats }: { stats: Stat[] }) {
   )
 }
 
-function CountUp({ value, suffix, start }: { value: number; suffix: string; start: boolean }) {
-  const shown = useCountUp(value, start)
+const easeOutCubic = (t: number) => 1 - (1 - t) ** 3
+
+/**
+ * Renders the final value (same as the pre-rendered HTML, so hydration matches). If the stat
+ * starts below the fold, it is reset to 0 and counts up once it scrolls into view (~1.2s).
+ * The animation writes to the existing text node, so React's markup never changes.
+ */
+function CountUp({ value, suffix }: { value: number; suffix: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+
+  useEffect(() => {
+    const node = ref.current?.firstChild
+    const el = ref.current
+    if (!el || !node || isPrerendering() || typeof IntersectionObserver === 'undefined') return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const show = (n: number) => (node.nodeValue = `${n}${suffix}`)
+    let frame = 0
+    let first = true
+    // First observer callback: on screen at load -> keep the final value (no layout read).
+    const io = new IntersectionObserver(
+      ([entry]) => {
+        const visible = entry?.isIntersecting ?? false
+        if (first) {
+          first = false
+          if (visible) return io.disconnect()
+          show(0)
+          return
+        }
+        if (!visible) return
+        io.disconnect()
+        const t0 = performance.now()
+        const tick = (now: number) => {
+          const p = Math.min((now - t0) / 1200, 1)
+          show(Math.round(easeOutCubic(p) * value))
+          if (p < 1) frame = requestAnimationFrame(tick)
+        }
+        frame = requestAnimationFrame(tick)
+      },
+      { threshold: 0 },
+    )
+    io.observe(el)
+    return () => {
+      io.disconnect()
+      cancelAnimationFrame(frame)
+      show(value)
+    }
+  }, [value, suffix])
+
   return (
     <>
-      {/* Screen readers get the final value once; the animated digits are hidden from them. */}
-      <span className="sr-only">
-        {value}
-        {suffix}
-      </span>
-      <span aria-hidden="true">
-        {shown}
-        {suffix}
-      </span>
+      {/* Screen readers get the final value; the animated digits are hidden from them. */}
+      <span className="sr-only">{`${value}${suffix}`}</span>
+      <span ref={ref} aria-hidden="true">{`${value}${suffix}`}</span>
     </>
   )
 }

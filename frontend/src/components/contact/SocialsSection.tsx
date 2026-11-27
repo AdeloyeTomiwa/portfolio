@@ -15,7 +15,7 @@ export function SocialsSection() {
   const links = socialLinks(profile)
 
   return (
-    <Section id="socials" title="Find me online">
+    <Section id="socials" offscreen title="Find me online">
       <div className="mx-auto max-w-[560px] overflow-hidden rounded-card bg-surface shadow-card">
         {isPending ? (
           <div role="status" aria-label="Loading links" className="flex flex-col gap-4 p-[18px]">
@@ -45,7 +45,7 @@ export function SocialsSection() {
                 </a>
               </li>
             ))}
-            {profile?.email && (
+            {profile && (
               <li className={`${ROW} ${links.length > 0 ? DIVIDER : ''}`}>
                 <RowIcon kind="email" />
                 <span className="flex min-w-0 flex-1 flex-col">

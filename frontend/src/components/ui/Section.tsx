@@ -16,6 +16,8 @@ interface SectionProps {
   align?: 'center' | 'start'
   /** Content under the grid, e.g. an "All projects ›" link. */
   footer?: ReactNode
+  /** Skip rendering work until near the viewport (for sections below the first screen). */
+  offscreen?: boolean
   className?: string
   children?: ReactNode
 }
@@ -29,17 +31,25 @@ export function Section({
   tone = 'canvas',
   align = 'center',
   footer,
+  offscreen = false,
   className,
   children,
 }: SectionProps) {
-  const titleId = useId()
+  const generatedId = useId()
+  // Stable for anchored sections (useId differs between pre-render and hydration).
+  const titleId = id ? `${id}-title` : generatedId
   const centered = align === 'center'
 
   return (
     <section
       id={id}
       aria-labelledby={title ? titleId : undefined}
-      className={cx('py-16 lg:py-[72px]', tone === 'soft' ? 'bg-soft' : 'bg-canvas', className)}
+      className={cx(
+        'py-16 lg:py-[72px]',
+        tone === 'soft' ? 'bg-soft' : 'bg-canvas',
+        offscreen && 'render-offscreen',
+        className,
+      )}
     >
       <Container>
         {(title || eyebrow || description) && (

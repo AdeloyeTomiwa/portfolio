@@ -73,7 +73,7 @@
 
   @keyframes marquee {
     to {
-      transform: translateX(-12.5%);
+      transform: translateX(-25%); /* one of 4 copies */
     }
   }
   @keyframes menu-drop {
@@ -113,6 +113,25 @@
   @media (width < 62.5625rem) {
     width: calc(100% - 32px);
   }
+}
+
+/* Scroll reveal (components/ui/Reveal.tsx): .reveal-pending is only ever added by JS. */
+@utility reveal {
+  transition:
+    opacity 0.5s ease-out,
+    translate 0.5s ease-out;
+}
+@utility reveal-pending {
+  opacity: 0;
+  translate: 0 14px;
+}
+
+/* Below-the-fold sections: the browser skips their style/layout/paint until they come near the
+   viewport (content stays in the DOM, searchable and accessible). `auto` remembers the real
+   height once rendered, so the scrollbar settles after the first pass. */
+@utility render-offscreen {
+  content-visibility: auto;
+  contain-intrinsic-size: auto 900px;
 }
 
 @layer base {

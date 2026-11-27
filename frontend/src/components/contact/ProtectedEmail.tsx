@@ -18,7 +18,8 @@ interface ProtectedEmailProps {
 export function ProtectedEmail({ email, className }: ProtectedEmailProps) {
   const ref = useRef<HTMLSpanElement>(null)
   // Never written into pre-rendered HTML, even though the pre-renderer renders the page.
-  const seen = useInViewOnce(ref, 0.5) && !isPrerendering()
+  // The pre-rendered page data carries an empty email: show nothing until the real one loads.
+  const seen = useInViewOnce(ref, 0.5) && !isPrerendering() && email.includes('@')
   const [user = '', domain = ''] = email.split('@')
 
   return (

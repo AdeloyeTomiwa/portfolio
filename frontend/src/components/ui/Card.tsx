@@ -2,6 +2,7 @@ import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 
 import { cx } from '@/lib/cx'
+import { responsiveImage } from '@/lib/images'
 
 const cardBase =
   'flex min-w-0 flex-col overflow-hidden rounded-card bg-surface text-ink shadow-card no-underline'
@@ -74,7 +75,8 @@ export function CardMedia({ src, alt = '', width = 640, height = 360, className 
     >
       {src && (
         <img
-          src={src}
+          {...responsiveImage(src, [400, 800])}
+          sizes="(min-width: 1001px) 344px, (min-width: 601px) 50vw, 100vw"
           alt={alt}
           width={width}
           height={height}

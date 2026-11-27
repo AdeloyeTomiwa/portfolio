@@ -59,9 +59,18 @@ class LogEmailSender:
     """Local-dev fallback when RESEND_API_KEY is not set: logs instead of sending."""
 
     def send(self, message: EmailMessage) -> None:
+        # The recipient is a visitor's personal data: log only a masked form (PRD privacy).
         logger.info(
-            "Email (not sent, no RESEND_API_KEY) to=%s subject=%r", message.to, message.subject
+            "Email (not sent, no RESEND_API_KEY) to=%s subject=%r",
+            mask_email(message.to),
+            message.subject,
         )
+
+
+def mask_email(address: str) -> str:
+    """ "ada.lovelace@example.com" -> "a***@example.com"."""
+    user, _, domain = address.partition("@")
+    return f"{user[:1]}***@{domain}" if domain else "***"
 
 
 def get_email_sender() -> EmailSender:

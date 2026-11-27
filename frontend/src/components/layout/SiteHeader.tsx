@@ -1,4 +1,4 @@
-import { type KeyboardEvent, useCallback, useEffect, useId, useRef, useState } from 'react'
+import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 
 import { apiUrl, useProfile } from '@/api'
 import { Button, Container, Logo, ThemeSwitch } from '@/components/ui'
@@ -29,7 +29,7 @@ export function SiteHeader() {
   const hasCv = Boolean(profile?.cv_url)
 
   const [open, setOpen] = useState(false)
-  const menuId = useId()
+  const menuId = 'site-menu' // stable: useId differs between pre-render and hydration
   const headerRef = useRef<HTMLElement>(null)
   const toggleRef = useRef<HTMLButtonElement>(null)
 
@@ -98,7 +98,7 @@ export function SiteHeader() {
         )}
       >
         <Container className="relative flex h-[var(--head-h)] items-center justify-between gap-4">
-          <a href="/" aria-label="Oluwatomiwa Adeloye, home" className="rounded-nav">
+          <a href="/" className="rounded-nav">
             <Logo />
           </a>
 

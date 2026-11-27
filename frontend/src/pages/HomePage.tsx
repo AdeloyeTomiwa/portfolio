@@ -8,6 +8,7 @@ import { Hero } from '@/components/home/Hero'
 import { SkillsSection } from '@/components/home/SkillsSection'
 import { TechStrip } from '@/components/home/TechStrip'
 import { ProjectsSection } from '@/components/projects/ProjectsSection'
+import { HydrationBoundary } from '@/components/HydrationBoundary'
 import { Seo } from '@/components/Seo'
 import { absoluteUrl, SITE_URL } from '@/lib/site'
 
@@ -35,13 +36,25 @@ export default function HomePage() {
       <Hero />
       <TechStrip />
       <AboutSection />
-      <ProjectsSection />
-      <ExperienceSection />
-      <SkillsSection />
-      <EducationSection />
+      <HydrationBoundary>
+        <ProjectsSection />
+      </HydrationBoundary>
+      <HydrationBoundary>
+        <ExperienceSection />
+      </HydrationBoundary>
+      <HydrationBoundary>
+        <SkillsSection />
+      </HydrationBoundary>
+      <HydrationBoundary>
+        <EducationSection />
+      </HydrationBoundary>
 
-      <SocialsSection />
-      <ContactSection />
+      <HydrationBoundary>
+        <SocialsSection />
+      </HydrationBoundary>
+      <HydrationBoundary>
+        <ContactSection />
+      </HydrationBoundary>
     </>
   )
 }

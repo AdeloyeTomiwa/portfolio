@@ -1,4 +1,4 @@
-import { useId, useState } from 'react'
+import { useState } from 'react'
 
 import { type Experience, useExperience } from '@/api'
 import { ErrorNotice, Reveal, Section, Skeleton } from '@/components/ui'
@@ -13,7 +13,7 @@ export function ExperienceSection() {
   const { data: jobs, isPending, isError, refetch, isRefetching } = useExperience()
 
   return (
-    <Section id="experience" tone="soft" title="Experience">
+    <Section id="experience" offscreen tone="soft" title="Experience">
       <div className="mx-auto max-w-[760px]">
         {isPending ? (
           <TimelineSkeleton />
@@ -59,7 +59,8 @@ function TimelineDot({ tech }: { tech: boolean }) {
 }
 
 function ExperienceCard({ job }: { job: Experience }) {
-  const listId = useId()
+  // Stable id: useId() values baked into pre-rendered HTML clash with ids created after hydration.
+  const listId = `experience-${job.id}-bullets`
   const collapsible = !job.is_tech && job.bullets.length > COLLAPSED_BULLETS
   const [expanded, setExpanded] = useState(false)
   const visible = collapsible && !expanded ? job.bullets.slice(0, COLLAPSED_BULLETS) : job.bullets

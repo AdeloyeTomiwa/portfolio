@@ -137,6 +137,12 @@ async function prerender(paths) {
       await waitUntilSettled(chrome)
       const { html, state, title } = await chrome.evaluate(`(() => {
         document.documentElement.removeAttribute('data-theme') // re-applied before paint on load
+        // HTML parsing merges adjacent text nodes ("Lagos, Nigeria" + " · Open to…"), which
+        // breaks hydration. Separate them with <!-- --> like React's server renderer does.
+        const walker = document.createTreeWalker(document.getElementById('root'), NodeFilter.SHOW_TEXT)
+        const texts = []
+        while (walker.nextNode()) texts.push(walker.currentNode)
+        for (const t of texts) if (t.nextSibling?.nodeType === Node.TEXT_NODE) t.after(document.createComment(' '))
         return {
           html: '<!doctype html>\\n' + document.documentElement.outerHTML,
           state: JSON.stringify(window.__getQueryState ? window.__getQueryState() : null),
@@ -147,10 +153,32 @@ async function prerender(paths) {
       if (ownerEmail && html.includes(ownerEmail)) {
         throw new Error(`${path}: the owner's email address appears in the rendered HTML`)
       }
-      const out = html.replace(
-        '</body>',
-        `<script>window.__QUERY_STATE__=${safeState}</script></body>`,
-      )
+      // useId() values ("_r_3_") baked into static HTML collide with ids React creates after
+      // hydration (e.g. a form's label/input pairs); public pages must use stable ids.
+      const baked = html.match(/\s(?:id|for|aria-[a-z]+)="_r_[^"]*"/)
+      if (baked) fail(`${path}: useId() value baked into the HTML (${baked[0].trim()})`)
+      const out = html
+        // Lazy chunks add <link rel="modulepreload"> with absolute URLs of this temporary
+        // server; make every such URL site-relative so nothing points at localhost:<port>.
+        .replaceAll(origin, '')
+        // The HTML is complete and works without JS (links, scrolling), so the app's JS must not
+        // compete with HTML/CSS for bandwidth before the first paint: drop all JS preload hints
+        // (lazy chunks are fetched on demand anyway).
+        .replace(/<link\b[^>]*\brel="modulepreload"[^>]*>/g, '')
+        .replace('</body>', `<script>window.__QUERY_STATE__=${safeState}</script></body>`)
+        // <HydrationBoundary> placeholders -> React's Suspense markers, so each below-the-fold
+        // section hydrates as its own task (see src/components/HydrationBoundary.tsx).
+        .replaceAll('<template data-hydration-start=""></template>', '<!--$-->')
+        .replaceAll('<template data-hydration-end=""></template>', '<!--/$-->')
+        // ...and start downloading + running the entry module only after the first frame.
+        .replace(
+          /<script type="module" crossorigin(?:="")? src="([^"]+)"><\/script>/,
+          (_, src) =>
+            `<script>requestAnimationFrame(function(){setTimeout(function(){var s=document.createElement('script');s.type='module';s.crossOrigin='';s.src='${src}';document.head.appendChild(s)},0)})</script>`,
+        )
+      if (/localhost:\d+/.test(out.replaceAll(SITE_URL, ''))) {
+        fail(`${path}: a localhost URL is still present in the HTML`)
+      }
       const file = path === '/' ? join(DIST, 'index.html') : join(DIST, path, 'index.html')
       mkdirSync(dirname(file), { recursive: true })
       writeFileSync(file, out)
@@ -171,7 +199,8 @@ async function waitUntilSettled(chrome) {
     await new Promise((r) => setTimeout(r, 250))
     const { size, loading } = await chrome.evaluate(`({
       size: document.body.innerHTML.length,
-      loading: !!document.querySelector('main [role=status][aria-label^="Loading"], main [aria-busy="true"]') || !document.querySelector('main h1'),
+      // [data-deferred] placeholders load on approach by design (e.g. the contact form).
+      loading: !!document.querySelector('main [role=status][aria-label^="Loading"]:not([data-deferred]), main [aria-busy="true"]') || !document.querySelector('main h1'),
     })`)
     stable = !loading && size === last ? stable + 1 : 0
     last = size

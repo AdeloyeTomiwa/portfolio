@@ -1,6 +1,7 @@
 import { useProfile } from '@/api'
 import { Button, ErrorNotice, Skeleton } from '@/components/ui'
 import { track } from '@/lib/analytics'
+import { responsiveImage } from '@/lib/images'
 
 // Shown until a photo is uploaded in the admin (Profile.photo_url).
 const PLACEHOLDER_PHOTO = '/me.jpg'
@@ -66,7 +67,8 @@ export function Hero() {
             <Skeleton shape="circle" className="size-full" />
           ) : (
             <img
-              src={profile?.photo_url || PLACEHOLDER_PHOTO}
+              {...responsiveImage(profile?.photo_url || PLACEHOLDER_PHOTO, [320, 640])}
+              sizes="(min-width: 1201px) 320px, (min-width: 1001px) 260px, 150px"
               alt={profile ? `Portrait of ${profile.name}` : ''}
               width={320}
               height={320}

@@ -204,7 +204,7 @@ Focus: `outline: 2px solid accent; outline-offset: 2px` on `:focus-visible`.
 | Padding | 18 px vertical (≤1000: 10 px) | Exact |
 | Item | Logo (16 px) + name, 14 px / 500 ink (≤1000: 13 px), gap 9 px | Exact |
 | Gap between items | 40 px (≤1000: 28 px), also as trailing padding per group | Exact |
-| Motion | The list is repeated 8 times; the track moves `translateX(-12.5%)` (exactly one copy) over **16 s, linear, infinite**, so the loop is seamless | Exact |
+| Motion | Reference: 8 copies, `translateX(-12.5%)`. Ours: 4 copies, `translateX(-25%)` (still exactly one copy, same **16 s, linear, infinite** speed), for less rendering work | Adapted (perf) |
 | Direction | Right to left | Exact |
 | Pause on hover | Yes (`animation-play-state: paused` on `:hover`) | Exact |
 | Reduced motion | No animation; items wrap onto lines, shown once | Exact |

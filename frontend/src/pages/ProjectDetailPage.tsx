@@ -2,14 +2,15 @@ import type { ReactNode } from 'react'
 import { Link, useParams } from 'react-router-dom'
 
 import { ApiError, type Project, useProject } from '@/api'
-import { Markdown } from '@/components/projects/Markdown'
+import { CaseStudy } from '@/components/projects/CaseStudy'
 import { Seo } from '@/components/Seo'
 import { Badge, Button, Container, ErrorNotice, Skeleton, Tag } from '@/components/ui'
 import { formatDateRange } from '@/lib/dates'
+import { responsiveImage } from '@/lib/images'
 
 import NotFoundPage from './NotFoundPage'
 
-/** /projects/:slug: case study page. Lazy-loaded (it carries Markdown + highlighting). */
+/** /projects/:slug: case study page (its own chunk; Markdown rendering loads only if needed). */
 export default function ProjectDetailPage() {
   const { slug = '' } = useParams()
   const { data: project, isPending, isError, error, refetch, isRefetching } = useProject(slug)
@@ -85,11 +86,12 @@ function ProjectContent({ project }: { project: Project }) {
       <figure className="mt-8 overflow-hidden rounded-card shadow-card">
         {hero ? (
           <img
-            src={hero}
+            {...responsiveImage(hero, [640, 960, 1280])}
+            sizes="(min-width: 800px) 760px, 100vw"
             alt={`${project.title} screenshot`}
             width={1280}
             height={720}
-            loading="lazy"
+            fetchPriority="high"
             decoding="async"
             className="aspect-video w-full object-cover"
           />
@@ -122,7 +124,7 @@ function ProjectContent({ project }: { project: Project }) {
 
       {project.body.trim() && (
         <div className="mt-10">
-          <Markdown>{project.body}</Markdown>
+          <CaseStudy slug={project.slug} body={project.body} />
         </div>
       )}
 

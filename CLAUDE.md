@@ -7,12 +7,11 @@ accent is deep teal `#0F766E` (never maroon).
 
 ## Stack
 - **frontend/**: React 19, Vite, TypeScript 5.9 (strict), Tailwind CSS v4, React Router, TanStack
-  Query, React Hook Form + Zod, Framer Motion, react-helmet-async, simple-icons.
+  Query, React Hook Form + Zod, react-helmet-async, simple-icons; Playwright + axe (a11y tests).
   (TS pinned to 5.9 because typescript-eslint does not support TS 7 yet.)
 - **backend/**: Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 + pydantic-settings,
   passlib[bcrypt] (bcrypt pinned 4.0.1), python-jose (JWT), slowapi, httpx, pytest, ruff.
-- **DB**: SQLite locally by default; PostgreSQL in docker-compose and production.
-- Planned: Cloudinary (media), Resend (email), Turnstile (spam), Vercel + Render/Railway.
+- **DB**: SQLite locally, PostgreSQL in docker-compose/production. Hosting: Vercel + Render/Railway.
 
 ## Layout
 ```
@@ -47,8 +46,9 @@ docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + fron
   autogenerate output and use `sa.true()/sa.false()/sa.func.now()` defaults (SQLite + Postgres).
 - Public content comes from the API, never hard-coded in React (PRD FR-1).
 - SEO: every page renders `<Seo>`. `npm run build` pre-renders / and /projects/* with Chrome
-  (scripts/postbuild.mjs, needs the API) plus sitemap/robots; check `isPrerendering()` for
-  anything that must not be baked into static HTML (email, animations). Host SPA fallback = /app-shell.html.
+  (scripts/postbuild.mjs, needs the API) + sitemap/robots; host SPA fallback = /app-shell.html.
+  That HTML is hydrated: no `useId` on public pages (stable ids; the build fails on baked ones),
+  `isPrerendering()` guards what must not be baked in (email, animations, JS-only state).
 - UI: follow docs/STYLE.md. Use tokens (`bg-canvas`, `text-ink-3`, `bg-accent`, `shadow-card`...)
   and `components/ui`; no raw hex in components. Check new pieces on `/styleguide`.
 - Secrets only in env vars (update the `.env.example` files). Tests with every backend change (70%+).
@@ -76,4 +76,4 @@ Compose Postgres is on host port **5433** (a native Postgres owns 5432).
 
 ## Checks
 - Backend: `ruff check . ; ruff format --check . ; pytest`
-- Frontend: `npm run lint ; npm run format:check ; npm run build`
+- Frontend: `npm run lint ; npm run format:check ; npm run build ; npm run test:a11y` (API up)

@@ -7,7 +7,7 @@ export function EducationSection() {
   const { data: items, isPending, isError, refetch, isRefetching } = useEducation()
 
   return (
-    <Section id="education" tone="soft" title="Education & certifications">
+    <Section id="education" offscreen tone="soft" title="Education & certifications">
       {isPending ? (
         <div role="status" aria-label="Loading education" className={GRID}>
           {[0, 1, 2, 3].map((i) => (

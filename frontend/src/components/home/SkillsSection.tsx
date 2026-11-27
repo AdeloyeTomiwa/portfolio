@@ -7,7 +7,7 @@ export function SkillsSection() {
   const { data: groups, isPending, isError, refetch, isRefetching } = useSkills()
 
   return (
-    <Section id="skills" title="Skills">
+    <Section id="skills" offscreen title="Skills">
       {isPending ? (
         <SkillsSkeleton />
       ) : isError ? (

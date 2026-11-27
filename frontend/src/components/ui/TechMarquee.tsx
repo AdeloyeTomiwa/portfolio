@@ -1,3 +1,5 @@
+import { useEffect, useState } from 'react'
+
 import { cx } from '@/lib/cx'
 import { isPrerendering } from '@/lib/site'
 
@@ -9,12 +11,22 @@ export interface MarqueeItem {
   icon?: string | null
 }
 
-// The list is rendered 8 times and the track moves -12.5% (one copy) per 16s loop, so the
+// The list is rendered 4 times and the track moves -25% (one copy) per 16s loop, so the
 // seam is invisible. Same numbers as the reference.
-const COPIES = 8
+const COPIES = 4 // enough to stay seamless on screens up to ~3 copies wide
 
 /** Scrolling strip of tech logos. Pauses on hover; static and wrapped with reduced motion. */
 export function TechMarquee({ items, className }: { items: MarqueeItem[]; className?: string }) {
+  // Static HTML (and hydration) has one copy; the 7 loop copies are added when the browser
+  // is idle, so they do not add to the main-thread work of the first load.
+  const [copies, setCopies] = useState(1)
+  useEffect(() => {
+    if (isPrerendering()) return
+    const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 300))
+    const cancel = window.cancelIdleCallback ?? window.clearTimeout
+    const handle = idle(() => setCopies(COPIES))
+    return () => cancel(handle)
+  }, [])
   return (
     <section
       aria-label="Tech stack"
@@ -26,12 +38,13 @@ export function TechMarquee({ items, className }: { items: MarqueeItem[]; classN
     >
       <div
         className={cx(
-          'flex w-max animate-marquee group-hover:[animation-play-state:paused]',
+          // Animates only once the loop copies exist (after idle); its own GPU layer, no repaints.
+          'flex w-max will-change-transform group-hover:[animation-play-state:paused]',
+          copies === COPIES && 'animate-marquee',
           'motion-reduce:w-auto motion-reduce:animate-none motion-reduce:justify-center',
         )}
       >
-        {/* Static HTML needs one copy; the app renders all 8 for the seamless loop on load. */}
-        {Array.from({ length: isPrerendering() ? 1 : COPIES }, (_, copy) => (
+        {Array.from({ length: copies }, (_, copy) => (
           <ul
             key={copy}
             aria-hidden={copy > 0 || undefined}
