@@ -241,7 +241,8 @@ ramp to match the light one.
 
 My own mark, not derived from mrbayo.dev's logo:
 
-- **Mark:** a 24 px rounded square (radius 7) in `accent`, with "AO" in white at 600.
+- **Mark:** a 24 px rounded square (radius ≈7 px) in `accent`, with "AO" in white at weight 700
+  (bolder than the 600 headings so the initials hold up at 24 px).
 - **Wordmark:** "Oluwatomiwa" at 15 px / 600 in ink, gap 8 px, as in the reference header.
 
 The component is `components/ui/Logo.tsx`, and `public/favicon.svg` uses the same mark.
