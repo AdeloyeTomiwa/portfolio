@@ -1,4 +1,4 @@
-export { API_BASE, ApiError, apiGet, apiUrl } from './client'
+export { API_BASE, ApiError, apiGet, apiPost, apiUrl, type FieldError } from './client'
 export {
   queryKeys,
   useEducation,
@@ -7,6 +7,7 @@ export {
   useProfile,
   useProject,
   useProjects,
+  useSendContact,
   useSkills,
   useStats,
 } from './queries'

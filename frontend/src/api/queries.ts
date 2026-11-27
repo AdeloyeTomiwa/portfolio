@@ -1,8 +1,10 @@
 /** One typed TanStack Query hook per public endpoint. */
-import { useQuery } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 
-import { apiGet } from './client'
+import { apiGet, apiPost } from './client'
 import type {
+  ContactRequest,
+  ContactResponse,
   Education,
   Experience,
   Health,
@@ -72,4 +74,11 @@ export const useEducation = () =>
   useQuery({
     queryKey: queryKeys.education,
     queryFn: ({ signal }) => apiGet<Education[]>('/education', signal),
+  })
+
+/** POST /contact. Never retried automatically: a retry could send the message twice. */
+export const useSendContact = () =>
+  useMutation({
+    mutationFn: (body: ContactRequest) => apiPost<ContactResponse>('/contact', body),
+    retry: false,
   })

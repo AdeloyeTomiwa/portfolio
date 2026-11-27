@@ -84,3 +84,21 @@ export interface Education extends ReadMeta, Ordered {
   start_date: string | null
   end_date: string | null
 }
+
+export type ContactTopic = 'Full-time role' | 'Freelance project' | 'Collaboration' | 'Other'
+
+/** POST /contact body. Mirrors backend ContactRequest. */
+export interface ContactRequest {
+  name: string
+  email: string
+  company_or_website?: string | null
+  topic: ContactTopic
+  message: string
+  /** Honeypot: must stay empty. */
+  website_url?: string
+  turnstile_token?: string | null
+}
+
+export interface ContactResponse {
+  detail: string
+}
