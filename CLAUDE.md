@@ -51,9 +51,8 @@ docs/           PRD.md, CV.pdf     docker-compose.yml  postgres + backend + fron
   anything that must not be baked into static HTML (email, animations). Host SPA fallback = /app-shell.html.
 - UI: follow docs/STYLE.md. Use tokens (`bg-canvas`, `text-ink-3`, `bg-accent`, `shadow-card`...)
   and `components/ui`; no raw hex in components. Check new pieces on `/styleguide`.
-- Secrets only in env vars; update both `.env.example` files when adding a setting.
+- Secrets only in env vars (update the `.env.example` files). Tests with every backend change (70%+).
 - WCAG 2.1 AA (visible focus, reduced motion). Small Conventional Commits (`feat:`, `fix:`...).
-- Add or update tests with every backend change; target 70%+ coverage.
 
 ## Run locally (Windows PowerShell; use `source .venv/bin/activate` on macOS/Linux)
 Backend (http://localhost:8000, docs at /docs):
