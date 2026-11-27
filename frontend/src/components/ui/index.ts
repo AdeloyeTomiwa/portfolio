@@ -12,6 +12,7 @@ export {
   CardTitle,
 } from './Card'
 export { Container } from './Container'
+export { ErrorNotice } from './ErrorNotice'
 export { Input } from './Input'
 export { Logo, LogoMark } from './Logo'
 export { Section } from './Section'

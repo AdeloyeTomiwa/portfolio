@@ -1,35 +1,52 @@
-import { useQuery } from '@tanstack/react-query'
 import { Helmet } from 'react-helmet-async'
 
-import { getHealth } from '@/lib/api.ts'
+import { Hero } from '@/components/home/Hero'
+import { StatsBand } from '@/components/home/StatsBand'
+import { TechStrip } from '@/components/home/TechStrip'
+import { SiteHeader } from '@/components/layout/SiteHeader'
+import { Section, SkeletonCard } from '@/components/ui'
 
-/** Placeholder page: proves the frontend can reach the API. Replaced by the real site later. */
 export default function HomePage() {
-  const health = useQuery({ queryKey: ['health'], queryFn: getHealth })
-
-  let status: { text: string; tone: string }
-  if (health.isPending) status = { text: 'Checking API…', tone: 'text-zinc-500' }
-  else if (health.isError || health.data.status !== 'ok')
-    status = { text: 'API unreachable', tone: 'text-red-600' }
-  else status = { text: 'API ok', tone: 'text-accent' }
-
   return (
-    <main className="mx-auto flex min-h-dvh max-w-content flex-col items-center justify-center gap-4 px-6 text-center">
+    <div className="flex min-h-dvh flex-col">
       <Helmet>
         <title>Oluwatomiwa Adeloye · Full Stack Software Engineer</title>
       </Helmet>
-      <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">
-        Adeloye Oreoluwa Oluwatomiwa
-      </h1>
-      <p className="text-zinc-600 dark:text-zinc-400">Portfolio scaffold</p>
-      <p role="status" aria-live="polite" className={`font-mono text-lg ${status.tone}`}>
-        {status.text}
-      </p>
-      {health.data && (
-        <p className="font-mono text-xs text-zinc-500">
-          v{health.data.version} · db {health.data.database}
-        </p>
-      )}
-    </main>
+
+      <SiteHeader />
+
+      <main id="main" tabIndex={-1} className="flex-1 outline-none">
+        <Hero />
+        <TechStrip />
+        <StatsBand />
+
+        {/* TEMPORARY: placeholders so nav links, smooth scroll and the active-section highlight
+            can be tested. Each one is replaced by its real section in the next prompts. */}
+        <PlaceholderSection id="projects" title="Things I have built" tone="canvas" />
+        <PlaceholderSection id="experience" title="Experience" tone="soft" />
+        <PlaceholderSection id="skills" title="Skills" tone="canvas" />
+        <PlaceholderSection id="contact" title="Let's work together" tone="soft" />
+      </main>
+    </div>
+  )
+}
+
+function PlaceholderSection({
+  id,
+  title,
+  tone,
+}: {
+  id: string
+  title: string
+  tone: 'canvas' | 'soft'
+}) {
+  return (
+    <Section id={id} title={title} tone={tone} description="Coming in the next step.">
+      <div className="grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-5 lg:grid-cols-3">
+        <SkeletonCard />
+        <SkeletonCard />
+        <SkeletonCard />
+      </div>
+    </Section>
   )
 }
