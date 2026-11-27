@@ -1,0 +1,130 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  PYTHON_VERSION: '3.12'
+  NODE_VERSION: '22'
+
+jobs:
+  backend:
+    name: Backend (ruff + pytest on Postgres)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: backend
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: portfolio
+          POSTGRES_PASSWORD: portfolio
+          POSTGRES_DB: portfolio_test
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd "pg_isready -U portfolio" --health-interval 5s --health-timeout 5s
+          --health-retries 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - run: pip install -e ".[dev]"
+      - run: ruff check .
+      - run: ruff format --check .
+      - name: pytest (fails under 70% coverage)
+        run: pytest
+        env:
+          TEST_DATABASE_URL: postgresql+psycopg://portfolio:portfolio@localhost:5432/portfolio_test
+
+  frontend:
+    name: Frontend (eslint + prettier + tsc + vitest)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
+      - run: npm run lint
+      - run: npm run format:check
+      - run: npm run typecheck
+      - run: npm test
+
+  e2e:
+    name: Build + Playwright (smoke, a11y)
+    runs-on: ubuntu-latest
+    env:
+      # Throwaway API for the build's pre-render and the browser tests.
+      DATABASE_URL: sqlite:///./e2e.db
+      ENVIRONMENT: development
+      JWT_SECRET: ci-only-jwt-secret-not-used-anywhere-else
+      FRONTEND_ORIGINS: http://localhost:4180
+      ADMIN_EMAIL: e2e-admin@example.com
+      ADMIN_PASSWORD: ci-only-password-123456
+      E2E_ADMIN_EMAIL: e2e-admin@example.com
+      E2E_ADMIN_PASSWORD: ci-only-password-123456
+      SITE_URL: http://localhost:4180
+      PRERENDER: '1' # any pre-render problem fails the build
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+          cache-dependency-path: backend/pyproject.toml
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Start the API (migrated, seeded, test admin)
+        working-directory: backend
+        run: |
+          pip install -e .
+          alembic upgrade head
+          python -m app.seed
+          python -m app.create_admin
+          nohup uvicorn app.main:app --port 8000 > ../api.log 2>&1 &
+          for i in $(seq 1 30); do curl -sf http://localhost:8000/api/v1/health && exit 0; sleep 1; done
+          cat ../api.log; exit 1
+
+      - run: npm ci
+        working-directory: frontend
+        env:
+          PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1' # tests use the runner's installed Chrome
+      - name: Build (type-check, bundle, pre-render with Chrome)
+        run: npm run build
+        working-directory: frontend
+      - name: Playwright
+        run: npx playwright test
+        working-directory: frontend
+
+      - name: Upload Playwright results
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: playwright-results
+          path: |
+            frontend/test-results/
+            api.log
+          retention-days: 7

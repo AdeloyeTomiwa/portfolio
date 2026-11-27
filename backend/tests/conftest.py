@@ -1,4 +1,8 @@
-"""Test setup: a throwaway SQLite database built by the real Alembic migrations."""
+"""Test setup: a throwaway database built by the real Alembic migrations.
+
+SQLite in a temp folder by default. Set TEST_DATABASE_URL to run against PostgreSQL instead
+(CI does); that database is emptied after every test, so never point it at real data.
+"""
 
 import os
 import tempfile
@@ -9,7 +13,9 @@ import pytest
 
 # Must be set before any app module reads settings.
 _TMP_DIR = Path(tempfile.mkdtemp(prefix="portfolio-tests-"))
-os.environ["DATABASE_URL"] = f"sqlite:///{(_TMP_DIR / 'test.db').as_posix()}"
+os.environ["DATABASE_URL"] = os.environ.get("TEST_DATABASE_URL") or (
+    f"sqlite:///{(_TMP_DIR / 'test.db').as_posix()}"
+)
 os.environ["ENVIRONMENT"] = "test"
 os.environ["BCRYPT_ROUNDS"] = "4"  # fast hashing in tests only
 os.environ.pop("ADMIN_EMAIL", None)

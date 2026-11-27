@@ -7,7 +7,7 @@ accent is deep teal `#0F766E` (never maroon).
 
 ## Stack
 - **frontend/**: React 19, Vite, TypeScript 5.9 (strict), Tailwind CSS v4, React Router, TanStack
-  Query, React Hook Form + Zod, react-helmet-async, simple-icons; Playwright + axe (a11y tests).
+  Query, React Hook Form + Zod, react-helmet-async, simple-icons; Vitest + Testing Library, Playwright + axe.
   (TS pinned to 5.9 because typescript-eslint does not support TS 7 yet.)
 - **backend/**: Python 3.12+, FastAPI, SQLAlchemy 2, Alembic, Pydantic v2 + pydantic-settings,
   passlib[bcrypt] (bcrypt pinned 4.0.1), python-jose (JWT), slowapi, httpx, pytest, ruff.
@@ -68,12 +68,12 @@ uvicorn app.main:app --reload
 Frontend (http://localhost:5180, proxies /api to :8000):
 ```
 cd frontend
-npm install
-npm run dev
+npm install; npm run dev
 ```
 Everything in Docker (Postgres + API + web): `docker compose up --build` (migrates + seeds on start).
 Compose Postgres is on host port **5433** (a native Postgres owns 5432).
 
 ## Checks
-- Backend: `ruff check . ; ruff format --check . ; pytest`
-- Frontend: `npm run lint ; npm run format:check ; npm run build ; npm run test:a11y` (API up)
+- Backend: `ruff check . ; ruff format --check . ; pytest` (TEST_DATABASE_URL = Postgres)
+- Frontend: `npm run lint ; npm run format:check ; npm test ; npm run build ; npm run test:e2e`
+  (e2e = Playwright smoke + axe on dist/, API up). CI: .github/workflows/ci.yml. `pre-commit install`.

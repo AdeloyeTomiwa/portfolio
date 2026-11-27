@@ -29,6 +29,7 @@ dev = [
     "pytest>=8.3",
     "pytest-cov>=5.0",
     "ruff>=0.7",
+    "pre-commit>=4",
 ]
 
 [build-system]
@@ -53,7 +54,7 @@ ignore = ["ANN401"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --cov=app --cov-report=term-missing"
+addopts = "-q --cov=app --cov-report=term-missing --cov-fail-under=70"
 
 [tool.ruff.lint.isort]
 known-third-party = ["alembic"]

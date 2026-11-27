@@ -40,9 +40,14 @@ createServer(async (req, res) => {
   const url = new URL(req.url ?? '/', 'http://localhost')
   if (url.pathname.startsWith('/api/')) {
     try {
+      // Forward what the API reads: auth header, refresh cookie, body type, caching hints.
+      const forward = {}
+      for (const name of ['accept', 'authorization', 'cookie', 'content-type', 'user-agent']) {
+        if (req.headers[name]) forward[name] = req.headers[name]
+      }
       const upstream = await fetch(API_URL + url.pathname + url.search, {
         method: req.method,
-        headers: { 'content-type': req.headers['content-type'] ?? 'application/json' },
+        headers: forward,
         body: ['GET', 'HEAD'].includes(req.method ?? 'GET') ? undefined : req,
         duplex: 'half',
         redirect: 'manual',
@@ -50,6 +55,9 @@ createServer(async (req, res) => {
       const headers = Object.fromEntries(upstream.headers)
       delete headers['content-encoding']
       delete headers['content-length']
+      delete headers['set-cookie']
+      const cookies = upstream.headers.getSetCookie()
+      if (cookies.length) headers['set-cookie'] = cookies // keep each cookie separate
       res.writeHead(upstream.status, headers)
       res.end(Buffer.from(await upstream.arrayBuffer()))
     } catch {
