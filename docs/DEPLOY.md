@@ -7,7 +7,7 @@ with a **Check** so you know it worked before moving on.
 | --------------------------------------------------- | -------------------- | ------------------------------------------------------------------------ |
 | Website + admin panel (one React app, pre-rendered) | Netlify              | `https://<your-site>.netlify.app` (custom domain optional)               |
 | API (FastAPI, Docker)                               | Render               | `https://portfolio-api.onrender.com` (reached through the site's `/api`) |
-| Database (PostgreSQL 17)                            | Neon                 | private connection string                                                |
+| Database (PostgreSQL 18)                            | Neon                 | private connection string                                                |
 | Images and CV                                       | Cloudinary           | `res.cloudinary.com/...`                                                 |
 | Email                                               | Resend               | needs a domain you own (optional at first)                               |
 | Spam check                                          | Cloudflare Turnstile | widget on the contact form                                               |
@@ -75,9 +75,9 @@ Don't connect the GitHub repo in Netlify's UI: deploys are built where Chrome is
 ## 2. Database: Neon
 
 1. Sign up at <https://neon.tech>.
-2. **Create project**: name `portfolio`, Postgres **17**, region **AWS Europe Central 1
+2. **Create project**: Postgres **18** (the default), region **AWS Europe Central 1
    (Frankfurt)**. That's the closest to Lagos, and the same as the API in step 4.
-3. Database name: `portfolio`.
+3. The default database name (`neondb`) is fine.
 4. **Connect**: turn **Connection pooling off**, copy the string → `NEON_DIRECT_URL`.
 
 **Check:** Neon's SQL Editor runs `select 1;`.
@@ -172,15 +172,15 @@ ADMIN_EMAIL=<ADMIN_EMAIL>
 ADMIN_PASSWORD=<ADMIN_PASSWORD>      # 12+ characters; a generated passphrase is best
 ```
 
-Load your content and create the owner login (migrations already ran on Render):
+Create the tables, load your content and create the owner login. `scripts/with_env.py` runs a
+command with the values from `.env.production`, without printing them:
 
 ```powershell
 cd backend
 .\.venv\Scripts\Activate.ps1
-Get-Content .env.production | ForEach-Object { if ($_ -match '^\s*([A-Z_]+)=(.*)$') { Set-Item "Env:$($Matches[1])" $Matches[2].Trim() } }
-python -m app.seed              # CV content; safe to re-run (skips existing rows)
-python -m app.create_admin      # re-run later to reset the password (signs out all sessions)
-Remove-Item Env:DATABASE_URL, Env:CLOUDINARY_URL, Env:ADMIN_EMAIL, Env:ADMIN_PASSWORD
+python scripts/with_env.py .env.production alembic upgrade head   # Render also runs this on start
+python scripts/with_env.py .env.production python -m app.seed     # safe to re-run
+python scripts/with_env.py .env.production python -m app.create_admin   # re-run to reset the password
 ```
 
 Build (pre-rendered against the live API) and deploy the website + admin:
@@ -311,7 +311,7 @@ There are three layers, fastest first:
 or a local one) and check it.
 
 ```powershell
-docker run --rm -it -v "${PWD}:/work" -w /work postgres:17-alpine sh -c '
+docker run --rm -it -v "${PWD}:/work" -w /work postgres:18-alpine sh -c '
   apk add --no-cache gnupg >/dev/null &&
   gpg --decrypt --output restore.dump portfolio-<date>.dump.gpg &&
   pg_restore --no-owner --no-privileges --clean --if-exists --dbname="<TARGET_DATABASE_URL>" restore.dump &&

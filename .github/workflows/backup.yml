@@ -24,7 +24,7 @@ jobs:
     if: vars.DEPLOY_ENABLED == 'true'
     runs-on: ubuntu-latest
     environment: production
-    container: postgres:17-alpine # pg_dump must be >= the server's major version
+    container: postgres:18-alpine # pg_dump must be >= the server's major version (Neon: 18)
     steps:
       - name: Dump, verify, encrypt
         env:
