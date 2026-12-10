@@ -1,120 +1,105 @@
 /*
- * Design tokens (see docs/STYLE.md). Values match mrbayo.dev except the accent (teal, per PRD).
- * Theme: follows the system; html[data-theme="light"|"dark"] overrides it (set in index.html).
- * Tailwind utilities read these through @theme inline in index.css, so dark mode needs no
- * `dark:` classes in components.
+ * Design tokens (see docs/STYLE.md). Two brand colours only: purple and yellow, on neutral
+ * near-black (dark, the default) or near-white (light) surfaces.
+ * Theme: dark unless html[data-theme="light"] (set before paint in index.html), so a visitor
+ * without JavaScript also gets the dark theme. Tailwind utilities read these through
+ * @theme inline in index.css, so components need no `dark:` classes for colour.
  */
 
 :root {
-  color-scheme: light;
+  color-scheme: dark;
 
-  /* Surfaces */
-  --canvas: #ffffff;
-  --soft: #f5f5f7;
-  --surface: #ffffff;
-  --fill: #eff1f4;
-  --fill-hover: #e6e9ee;
-  --header-bg: #ffffffd1;
+  /* Surfaces (a purple-tinted near-black ramp) */
+  --canvas: #0c0a12;
+  --soft: #110e19b3; /* translucent: the 3D background shows through grey bands */
+  --surface: #16121fe6;
+  --surface-solid: #16121f;
+  --fill: #221c2e;
+  --fill-hover: #2c2440;
+  --header-bg: #0c0a12bf;
 
   /* Text */
-  --ink: #1d1d1f;
-  --ink-2: #48484a;
-  --ink-3: #6e6e73;
-  --ink-4: #a1a1a6;
-  --hair: #00000014;
+  --ink: #f5f3fa;
+  --ink-2: #d9d3e6;
+  --ink-3: #a99fbd;
+  --ink-4: #6f6683;
+  --hair: #ffffff14;
 
-  /* Accent (reference uses maroon #690202; ours is the PRD's deep teal) */
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-ink: #0f766e;
-  --accent-soft: #0f766e14;
-  --focus-ring: #0f766e29;
+  /* Brand: yellow fills (buttons, highlights), purple text accents (links, eyebrows) */
+  --accent: #facc15;
+  --accent-hover: #fde047;
+  --accent-on: #15111c;
+  --accent-ink: #c4b5fd;
+  --accent-soft: #a78bfa24;
+  --highlight: #facc15; /* big numbers: yellow on dark, purple on light (contrast) */
+  --focus: #facc15;
+  --focus-ring: #facc1540;
 
-  /* Status */
-  --danger: #e5484d;
-  --danger-ink: #d02b30;
-  --danger-soft: #e5484d1a;
-  --success: #1daa61;
-  --success-ink: #15803d;
-  --success-soft: #1daa611f;
+  /* 3D background and glows */
+  --bg3d-purple: #a78bfa;
+  --bg3d-yellow: #facc15;
+  --glow-purple: #7c3aed33;
+  --glow-yellow: #facc1514;
 
-  /* Elevation */
-  --elev-card: 0 0 0 1px #0000000f, 0 1px 2px #0000000a;
-  --elev-card-hover: 0 0 0 1px #0000000f, 0 10px 28px #00000014;
-  --elev-float: 0 14px 40px #00000029, 0 2px 8px #0000000f;
+  /* Status, kept inside the palette: problems in yellow, success in purple (always with text) */
+  --danger: #facc15;
+  --danger-ink: #fde047;
+  --danger-soft: #facc151f;
+  --success: #a78bfa;
+  --success-ink: #c4b5fd;
+  --success-soft: #a78bfa24;
+
+  /* Elevation: flat cards with a hairline, a purple glow on hover */
+  --elev-card: 0 0 0 1px #ffffff0f;
+  --elev-card-hover: 0 0 0 1px #a78bfa66, 0 18px 40px -12px #7c3aed59;
+  --elev-float: 0 14px 40px #00000099, 0 0 0 1px #ffffff14;
 
   /* Shape and layout */
-  --r-card: 14px;
-  --r-field: 10px;
-  --r-nav: 8px;
+  --r-card: 4px;
+  --r-field: 6px;
+  --r-nav: 6px;
   --head-h: 56px;
-  --content-width: 1100px;
-  --hero-width: 1040px;
+  --content-width: 760px;
+  --hero-width: 760px;
 
-  /* Media placeholder gradient (card media without an image) */
-  --media-placeholder: linear-gradient(160deg, #b7c2d6 0%, #8e9bb4 100%);
+  /* Media placeholder (card media without an image) */
+  --media-placeholder: linear-gradient(135deg, #2e1065 0%, #4c1d95 55%, #a16207 100%);
 }
 
-/* Dark theme (my design; the reference has none). Shared by the explicit override and the
-   no-JS system fallback below. Keep the two blocks identical. */
-:root[data-theme='dark'] {
-  color-scheme: dark;
-  --canvas: #0b0b0c;
-  --soft: #141416;
-  --surface: #1a1a1d;
-  --fill: #242428;
-  --fill-hover: #2e2e33;
-  --header-bg: #0b0b0cd1;
-  --ink: #f5f5f7;
-  --ink-2: #d1d1d6;
-  --ink-3: #a1a1a6;
-  --ink-4: #6e6e73;
-  --hair: #ffffff1a;
-  --accent: #0f766e;
-  --accent-hover: #115e59;
-  --accent-ink: #2dd4bf;
-  --accent-soft: #2dd4bf1f;
-  --focus-ring: #2dd4bf40;
-  --danger: #ff6369;
-  --danger-ink: #ff8589;
-  --danger-soft: #ff63691f;
-  --success: #3dd68c;
-  --success-ink: #4ade80;
-  --success-soft: #3dd68c1f;
-  --elev-card: 0 0 0 1px #ffffff14, 0 1px 2px #00000066;
-  --elev-card-hover: 0 0 0 1px #ffffff1f, 0 10px 28px #00000080;
-  --elev-float: 0 14px 40px #00000099, 0 2px 8px #00000066;
-  --media-placeholder: linear-gradient(160deg, #3a4150 0%, #262b36 100%);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme='light']) {
-    color-scheme: dark;
-    --canvas: #0b0b0c;
-    --soft: #141416;
-    --surface: #1a1a1d;
-    --fill: #242428;
-    --fill-hover: #2e2e33;
-    --header-bg: #0b0b0cd1;
-    --ink: #f5f5f7;
-    --ink-2: #d1d1d6;
-    --ink-3: #a1a1a6;
-    --ink-4: #6e6e73;
-    --hair: #ffffff1a;
-    --accent: #0f766e;
-    --accent-hover: #115e59;
-    --accent-ink: #2dd4bf;
-    --accent-soft: #2dd4bf1f;
-    --focus-ring: #2dd4bf40;
-    --danger: #ff6369;
-    --danger-ink: #ff8589;
-    --danger-soft: #ff63691f;
-    --success: #3dd68c;
-    --success-ink: #4ade80;
-    --success-soft: #3dd68c1f;
-    --elev-card: 0 0 0 1px #ffffff14, 0 1px 2px #00000066;
-    --elev-card-hover: 0 0 0 1px #ffffff1f, 0 10px 28px #00000080;
-    --elev-float: 0 14px 40px #00000099, 0 2px 8px #00000066;
-    --media-placeholder: linear-gradient(160deg, #3a4150 0%, #262b36 100%);
-  }
+:root[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #fbfaff;
+  --soft: #f3effbcc;
+  --surface: #ffffffeb;
+  --surface-solid: #ffffff;
+  --fill: #efeaf8;
+  --fill-hover: #e5ddf4;
+  --header-bg: #fbfaffcc;
+  --ink: #17111f;
+  --ink-2: #3d3350;
+  --ink-3: #5f5475;
+  --ink-4: #9d93ad;
+  --hair: #17111f14;
+  --accent: #facc15;
+  --accent-hover: #fde047;
+  --accent-on: #17111f;
+  --accent-ink: #6d28d9;
+  --accent-soft: #7c3aed14;
+  --highlight: #6d28d9;
+  --focus: #6d28d9;
+  --focus-ring: #7c3aed33;
+  --bg3d-purple: #7c3aed;
+  --bg3d-yellow: #eab308;
+  --glow-purple: #7c3aed1f;
+  --glow-yellow: #facc1526;
+  --danger: #ca8a04;
+  --danger-ink: #854d0e;
+  --danger-soft: #facc152e;
+  --success: #7c3aed;
+  --success-ink: #6d28d9;
+  --success-soft: #7c3aed14;
+  --elev-card: 0 0 0 1px #17111f12, 0 1px 2px #17111f0a;
+  --elev-card-hover: 0 0 0 1px #7c3aed4d, 0 18px 40px -14px #7c3aed40;
+  --elev-float: 0 14px 40px #17111f29, 0 0 0 1px #17111f12;
+  --media-placeholder: linear-gradient(135deg, #ede9fe 0%, #c4b5fd 55%, #fde68a 100%);
 }

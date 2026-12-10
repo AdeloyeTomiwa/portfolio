@@ -7,12 +7,12 @@ export function EducationSection() {
   const { data: items, isPending, isError, refetch, isRefetching } = useEducation()
 
   return (
-    <Section id="education" offscreen tone="soft" title="Education & certifications">
+    <Section id="education" offscreen eyebrow="Education" title="Education & certifications">
       {isPending ? (
         <div role="status" aria-label="Loading education" className={GRID}>
           {[0, 1, 2, 3].map((i) => (
             <div key={i} className="flex gap-3.5 rounded-card bg-surface p-4 shadow-card">
-              <Skeleton className="size-10 shrink-0 rounded-[10px]" />
+              <Skeleton className="size-10 shrink-0 rounded-nav" />
               <div className="flex flex-1 flex-col gap-2">
                 <Skeleton shape="text" className="w-3/4 text-[15px]" />
                 <Skeleton shape="text" className="w-1/2 text-sm" />
@@ -35,17 +35,17 @@ export function EducationSection() {
   )
 }
 
-const GRID = 'mx-auto grid max-w-[920px] grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-5'
+const GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2'
 
 function EducationCard({ item }: { item: Education }) {
   const dates = formatDateRange(item.start_date, item.end_date)
   const degree = item.kind === 'degree'
 
   return (
-    <article className="flex w-full gap-3.5 rounded-card bg-surface p-4 shadow-card sm:p-5">
+    <article className="flex w-full gap-3.5 rounded-card bg-surface p-5 shadow-card">
       <span
         aria-hidden="true"
-        className="flex size-10 shrink-0 items-center justify-center rounded-[10px] bg-accent-soft text-accent-ink"
+        className="flex size-10 shrink-0 items-center justify-center rounded-nav bg-accent-soft text-accent-ink"
       >
         {degree ? <CapIcon /> : <AwardIcon />}
       </span>

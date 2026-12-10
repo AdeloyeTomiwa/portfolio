@@ -93,14 +93,3 @@ export function findTechIcon(slugOrName: string | null | undefined): SimpleIcon 
   const key = slugOrName.trim().toLowerCase()
   return ICONS[key] ?? ICONS[ALIASES[key] ?? ''] ?? ICONS[key.replace(/[\s.]/g, '')] ?? null
 }
-
-/** True if the brand colour is too dark to see on the dark theme (e.g. SQLite, GitHub). */
-export function isTooDarkForDarkMode(hex: string): boolean {
-  const n = Number.parseInt(hex, 16)
-  const channel = (shift: number) => {
-    const c = ((n >> shift) & 0xff) / 255
-    return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
-  }
-  const luminance = 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0)
-  return luminance < 0.05
-}

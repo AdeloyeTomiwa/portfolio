@@ -1,72 +1,73 @@
 import type { ReactNode } from 'react'
 
 import { apiUrl, useProfile } from '@/api'
-import { Container, Logo } from '@/components/ui'
+import { Container, LogoMark, SocialIcon } from '@/components/ui'
 import { track } from '@/lib/analytics'
 import { socialLinks } from '@/lib/socials'
 
-/** Footer (STYLE.md §3): logo + bio, "Work" and "Get in touch" columns, copyright line. */
+/** Footer (STYLE.md §3): uppercase section links and social icons, then the copyright line. */
 export function SiteFooter() {
   const { data: profile } = useProfile()
   const socials = socialLinks(profile)
   const year = new Date().getFullYear()
 
   return (
-    <footer className="render-offscreen bg-canvas pt-10 pb-7 shadow-[inset_0_1px_0_var(--hair)]">
+    <footer className="render-offscreen pt-10 pb-8">
       <Container>
-        <div className="grid grid-cols-2 gap-6 sm:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)_minmax(0,1fr)] sm:gap-8">
-          <div className="col-span-2 sm:col-span-1">
-            <a href="/" className="inline-block">
-              <Logo />
-            </a>
-            {profile && <p className="mt-3 max-w-[40ch] text-sm text-ink-3">{profile.headline}</p>}
-          </div>
-
-          <FooterColumn title="Work">
-            <FooterLink href="/#projects">Projects</FooterLink>
-            <FooterLink href="/#experience">Experience</FooterLink>
-            <FooterLink href="/#skills">Skills</FooterLink>
-            {profile?.cv_url && (
+        <div className="flex flex-col gap-6 border-t border-hair pt-8 sm:flex-row sm:items-center sm:justify-between">
+          <nav aria-label="Footer">
+            <ul className="flex flex-wrap gap-x-6 gap-y-2">
+              <FooterLink href="/#projects">Projects</FooterLink>
+              <FooterLink href="/#experience">Experience</FooterLink>
+              <FooterLink href="/#skills">Skills</FooterLink>
               <FooterLink
-                href={apiUrl('/cv')}
-                external
-                onClick={() => track('cv_download', { location: 'footer' })}
+                href="/#contact"
+                onClick={() => track('hire_me_click', { location: 'footer' })}
               >
-                Download CV
+                Contact
               </FooterLink>
-            )}
-          </FooterColumn>
-
-          <FooterColumn title="Get in touch">
-            <FooterLink href="/#contact">Contact</FooterLink>
-            <FooterLink
-              href="/#contact"
-              onClick={() => track('hire_me_click', { location: 'footer' })}
-            >
-              Hire me
-            </FooterLink>
-            {socials.map((s) => (
-              <FooterLink key={s.kind} href={s.href} external>
-                {s.label}
-              </FooterLink>
-            ))}
-          </FooterColumn>
+              {profile?.cv_url && (
+                <FooterLink
+                  href={apiUrl('/cv')}
+                  external
+                  onClick={() => track('cv_download', { location: 'footer' })}
+                >
+                  Download CV
+                </FooterLink>
+              )}
+            </ul>
+          </nav>
+          {socials.length > 0 && (
+            <ul aria-label="Social profiles" className="flex items-center gap-4">
+              {socials.map((s) => (
+                <li key={s.kind}>
+                  <a
+                    href={s.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label={`${s.label} (opens in a new tab)`}
+                    className="inline-flex text-ink-3 transition-colors hover:text-accent"
+                  >
+                    <SocialIcon kind={s.kind} className="size-[18px]" />
+                  </a>
+                </li>
+              ))}
+            </ul>
+          )}
         </div>
 
-        <p className="mt-8 border-t border-hair pt-5 text-[12.5px] text-ink-3">
-          © {year} Adeloye Oreoluwa Oluwatomiwa
-        </p>
+        <div className="mt-6 flex flex-col gap-2 text-xs tracking-[0.12em] text-ink-3 uppercase sm:flex-row sm:justify-between">
+          <p>© {year} Adeloye Oreoluwa Oluwatomiwa</p>
+          <a
+            href="/"
+            className="inline-flex items-center gap-2 self-start no-underline hover:text-ink"
+          >
+            <LogoMark className="size-4" />
+            SpeedLord
+          </a>
+        </div>
       </Container>
     </footer>
-  )
-}
-
-function FooterColumn({ title, children }: { title: string; children: ReactNode }) {
-  return (
-    <nav aria-label={title}>
-      <h2 className="mb-1 text-[13px] font-semibold tracking-normal text-ink">{title}</h2>
-      <ul className="flex flex-col gap-2">{children}</ul>
-    </nav>
   )
 }
 
@@ -87,7 +88,7 @@ function FooterLink({
         href={href}
         {...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
         onClick={onClick}
-        className="text-sm text-ink-3 no-underline transition-colors hover:text-accent-ink"
+        className="text-xs font-medium tracking-[0.12em] text-ink-3 uppercase no-underline transition-colors hover:text-ink"
       >
         {children}
       </a>

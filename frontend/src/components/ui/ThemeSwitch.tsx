@@ -2,7 +2,7 @@ import { cx } from '@/lib/cx'
 import { useTheme } from '@/lib/theme'
 
 /**
- * Header sun/moon button (PRD FR-13). Follows the system until clicked; the choice is then
+ * Header sun/moon button (PRD FR-13). Dark until clicked; the choice is then
  * saved in localStorage and applied before first paint by the script in index.html.
  * The markup is identical in both themes (CSS shows the right icon), so pre-rendered HTML
  * hydrates cleanly whatever the visitor's theme.

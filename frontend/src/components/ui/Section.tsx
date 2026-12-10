@@ -11,7 +11,7 @@ interface SectionProps {
   eyebrow?: ReactNode
   title?: ReactNode
   description?: ReactNode
-  /** `canvas` = white, `soft` = grey band. Alternate them down the page. */
+  /** `canvas` = transparent (3D background shows); `soft` = a translucent band (admin, styleguide). */
   tone?: 'canvas' | 'soft'
   align?: 'center' | 'start'
   /** Content under the grid, e.g. an "All projects ›" link. */
@@ -29,7 +29,7 @@ export function Section({
   title,
   description,
   tone = 'canvas',
-  align = 'center',
+  align = 'start',
   footer,
   offscreen = false,
   className,
@@ -46,7 +46,7 @@ export function Section({
       aria-labelledby={title ? titleId : undefined}
       className={cx(
         'py-16 lg:py-[72px]',
-        tone === 'soft' ? 'bg-soft' : 'bg-canvas',
+        tone === 'soft' && 'bg-soft',
         offscreen && 'render-offscreen',
         className,
       )}
@@ -60,10 +60,12 @@ export function Section({
             )}
           >
             {eyebrow && (
-              <span className="mb-2.5 block text-sm font-medium text-accent-ink">{eyebrow}</span>
+              <span className="mb-2.5 block text-xs font-medium tracking-[0.14em] text-accent-ink uppercase">
+                {eyebrow}
+              </span>
             )}
             {title && (
-              <h2 id={titleId} className="text-2xl tracking-[-0.02em] sm:text-[28px]">
+              <h2 id={titleId} className="text-2xl font-medium tracking-[-0.02em] sm:text-[28px]">
                 {title}
               </h2>
             )}

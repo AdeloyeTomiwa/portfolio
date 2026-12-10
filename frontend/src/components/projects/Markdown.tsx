@@ -1,4 +1,3 @@
-import 'highlight.js/styles/github.css'
 import './markdown.css'
 
 import bash from 'highlight.js/lib/languages/bash'

@@ -1,18 +1,22 @@
 import { useCallback, useEffect, useState, useSyncExternalStore } from 'react'
 
-/** 'system' follows prefers-color-scheme. Keep in sync with the inline script in index.html. */
+/**
+ * Dark is the default. 'system' (follow prefers-color-scheme) applies only when chosen.
+ * Keep in sync with the inline script in index.html.
+ */
 export type ThemePreference = 'light' | 'dark' | 'system'
 export type ResolvedTheme = 'light' | 'dark'
 
 const STORAGE_KEY = 'theme'
 const DARK_QUERY = '(prefers-color-scheme: dark)'
+const DEFAULT: ThemePreference = 'dark'
 
 function readPreference(): ThemePreference {
   try {
     const value = localStorage.getItem(STORAGE_KEY)
-    return value === 'light' || value === 'dark' ? value : 'system'
+    return value === 'light' || value === 'dark' || value === 'system' ? value : DEFAULT
   } catch {
-    return 'system'
+    return DEFAULT
   }
 }
 
@@ -41,8 +45,7 @@ export function useTheme(): {
 
   const setPreference = useCallback((pref: ThemePreference) => {
     try {
-      if (pref === 'system') localStorage.removeItem(STORAGE_KEY)
-      else localStorage.setItem(STORAGE_KEY, pref)
+      localStorage.setItem(STORAGE_KEY, pref)
     } catch {
       /* storage blocked: still apply for this page view */
     }

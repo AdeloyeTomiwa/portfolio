@@ -34,8 +34,8 @@ export function AdminLayout() {
   }
 
   return (
-    <div className="min-h-dvh bg-soft lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
-      <aside className="sticky top-0 z-20 flex flex-col bg-canvas shadow-[inset_0_-1px_0_var(--hair)] lg:h-dvh lg:shadow-[inset_-1px_0_0_var(--hair)]">
+    <div className="min-h-dvh lg:grid lg:grid-cols-[232px_minmax(0,1fr)]">
+      <aside className="sticky top-0 z-20 flex flex-col bg-[var(--header-bg)] shadow-[inset_0_-1px_0_var(--hair)] backdrop-blur-[18px] lg:h-dvh lg:shadow-[inset_-1px_0_0_var(--hair)]">
         <div className="flex h-14 items-center justify-between gap-3 px-4 lg:px-5">
           <span className="inline-flex items-center gap-2">
             <Logo variant="mark" />
@@ -65,7 +65,7 @@ export function AdminLayout() {
                     cx(
                       'flex h-9 items-center justify-between gap-2 rounded-nav px-3 text-sm font-medium whitespace-nowrap no-underline transition-colors',
                       isActive
-                        ? 'bg-accent-soft text-accent-ink'
+                        ? 'bg-accent-soft text-accent-ink shadow-[inset_2px_0_0_var(--accent)]'
                         : 'text-ink-2 hover:bg-fill hover:text-ink',
                     )
                   }
@@ -113,7 +113,7 @@ function UnreadBadge() {
   const unread = data?.filter((m) => m.status === 'new').length ?? 0
   if (!unread) return null
   return (
-    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-white">
+    <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-semibold text-accent-on">
       {unread}
       <span className="sr-only"> unread</span>
     </span>

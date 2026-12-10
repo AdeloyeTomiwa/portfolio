@@ -6,8 +6,7 @@
     <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <meta name="theme-color" content="#ffffff" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0b0b0c" media="(prefers-color-scheme: dark)" />
+    <meta name="theme-color" content="#0c0a12" />
     <title>Oluwatomiwa Adeloye · Technical Lead &amp; Full-Stack Software Engineer</title>
     <!-- Resolve the theme before first paint (no flash). Keep in sync with src/lib/theme.ts.
          When a CSP is added, allow this script by its hash. -->
@@ -15,8 +14,10 @@
       ;(function () {
         try {
           var t = localStorage.getItem('theme')
-          if (t !== 'light' && t !== 'dark') {
+          if (t === 'system') {
             t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+          } else if (t !== 'light') {
+            t = 'dark'
           }
           document.documentElement.dataset.theme = t
         } catch (e) {}

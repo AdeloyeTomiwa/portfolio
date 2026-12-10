@@ -1,16 +1,7 @@
 import { Link } from 'react-router-dom'
 
 import type { ProjectSummary } from '@/api'
-import {
-  Badge,
-  Card,
-  CardBody,
-  CardMedia,
-  CardTags,
-  CardText,
-  CardTitle,
-  Tag,
-} from '@/components/ui'
+import { Badge, Card, CardBody, CardMedia, CardText, CardTitle } from '@/components/ui'
 import { formatDateRange } from '@/lib/dates'
 
 /**
@@ -38,13 +29,21 @@ export function ProjectCard({ project }: { project: ProjectSummary }) {
         </div>
         <CardText>{project.summary}</CardText>
         {project.tech_stack.length > 0 && (
-          <CardTags>
+          <ul
+            aria-label="Tech stack"
+            className="flex flex-wrap gap-y-0.5 pt-1 text-[11.5px] font-medium tracking-[0.08em] text-ink-2 uppercase"
+          >
             {project.tech_stack.map((tech) => (
-              <Tag key={tech} label={tech} />
+              <li
+                key={tech}
+                className="not-first:before:mx-1.5 not-first:before:text-ink-4 not-first:before:content-['·']"
+              >
+                {tech}
+              </li>
             ))}
-          </CardTags>
+          </ul>
         )}
-        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 pt-2.5 sm:pt-3">
+        <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1 border-t border-hair pt-3.5">
           {dates && <span className="mr-auto text-xs text-ink-3 sm:text-[12.5px]">{dates}</span>}
           {project.live_url && (
             <ExternalLink href={project.live_url} label="Live" title={project.title} />

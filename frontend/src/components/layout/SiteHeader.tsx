@@ -110,8 +110,9 @@ export function SiteHeader() {
                 href={`/#${link.id}`}
                 aria-current={active === link.id ? 'true' : undefined}
                 className={cx(
-                  'inline-flex h-8 items-center rounded-nav px-[11px] text-sm font-medium whitespace-nowrap no-underline transition-colors hover:bg-fill hover:text-ink',
-                  active === link.id ? 'text-ink' : 'text-ink-2',
+                  'relative inline-flex h-8 items-center px-2.5 text-xs font-medium tracking-[0.12em] whitespace-nowrap uppercase no-underline transition-colors hover:text-ink',
+                  'after:absolute after:inset-x-2.5 after:bottom-0.5 after:h-0.5 after:rounded-full after:bg-accent after:transition-opacity',
+                  active === link.id ? 'text-ink after:opacity-100' : 'text-ink-3 after:opacity-0',
                 )}
               >
                 {link.label}
@@ -123,7 +124,7 @@ export function SiteHeader() {
                 target="_blank"
                 rel="noopener"
                 onClick={() => track('cv_download', { location: 'header' })}
-                className="inline-flex h-8 items-center gap-1.5 rounded-nav px-[11px] text-sm font-medium whitespace-nowrap text-ink-2 no-underline transition-colors hover:bg-fill hover:text-ink"
+                className="inline-flex h-8 items-center gap-1.5 px-2.5 text-xs font-medium tracking-[0.12em] whitespace-nowrap text-ink-3 uppercase no-underline transition-colors hover:text-ink"
               >
                 <DownloadIcon />
                 Download CV
@@ -162,7 +163,7 @@ export function SiteHeader() {
         <div
           id={menuId}
           hidden={!open}
-          className="absolute inset-x-0 top-full animate-menu-drop bg-canvas shadow-[0_14px_40px_#00000014,inset_0_1px_0_var(--hair)] lg:hidden"
+          className="absolute inset-x-0 top-full animate-menu-drop bg-canvas shadow-[var(--elev-float),inset_0_1px_0_var(--hair)] lg:hidden"
         >
           <Container as="nav" aria-label="Main" className="flex flex-col pt-1 pb-5">
             {NAV_LINKS.map((link, i) => (
@@ -217,7 +218,7 @@ export function SiteHeader() {
         <div
           aria-hidden="true"
           onClick={() => close()}
-          className="fixed inset-0 z-[90] animate-fade-in bg-black/20 lg:hidden"
+          className="fixed inset-0 z-[90] animate-fade-in bg-canvas/60 lg:hidden"
         />
       )}
     </>

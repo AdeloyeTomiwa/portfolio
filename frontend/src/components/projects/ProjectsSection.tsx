@@ -9,9 +9,8 @@ import { ProjectCard } from './ProjectCard'
  * Card grid (STYLE.md §3): 1 / 2 / 3 columns, gap 14px / 20px. From 1001px it is a wrapping
  * flex row so a short last row is centred (a CSS grid can't centre a partial row).
  */
-const GRID =
-  'grid grid-cols-1 gap-3.5 sm:grid-cols-2 sm:gap-5 lg:flex lg:flex-wrap lg:justify-center'
-const ITEM = 'flex lg:w-[calc((100%_-_40px)/3)]'
+const GRID = 'grid grid-cols-1 gap-3 sm:grid-cols-2'
+const ITEM = 'flex'
 
 /** "Things I have built" (#projects). Featured first, then the admin's order. */
 export function ProjectsSection() {
@@ -24,7 +23,7 @@ export function ProjectsSection() {
   )
 
   return (
-    <Section id="projects" offscreen title="Things I have built">
+    <Section id="projects" offscreen eyebrow="Projects" title="Things I have built">
       {isPending ? (
         <div role="status" aria-label="Loading projects" className={GRID}>
           {[0, 1, 2].map((i) => (
@@ -38,7 +37,7 @@ export function ProjectsSection() {
       ) : isError ? (
         <ErrorNotice what="the projects" onRetry={() => void refetch()} retrying={isRefetching} />
       ) : projects.length === 0 ? (
-        <p className="text-center text-ink-3">Projects are on their way.</p>
+        <p className="text-ink-3">Projects are on their way.</p>
       ) : (
         <ul className={GRID}>
           {projects.map((project, i) => (

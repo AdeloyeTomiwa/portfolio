@@ -31,7 +31,8 @@ export function TechMarquee({ items, className }: { items: MarqueeItem[]; classN
     <section
       aria-label="Tech stack"
       className={cx(
-        'group overflow-hidden bg-canvas py-2.5 lg:py-[18px]',
+        'group overflow-hidden py-3 lg:py-[18px]',
+        '[mask-image:linear-gradient(90deg,transparent,#000_12%,#000_88%,transparent)]',
         'shadow-[inset_0_1px_0_var(--hair),inset_0_-1px_0_var(--hair)]',
         className,
       )}
@@ -58,9 +59,9 @@ export function TechMarquee({ items, className }: { items: MarqueeItem[]; classN
             {items.map((item) => (
               <li
                 key={item.name}
-                className="inline-flex items-center gap-[9px] text-[13px] font-medium whitespace-nowrap text-ink lg:text-sm"
+                className="inline-flex items-center gap-[9px] text-xs font-medium tracking-[0.1em] whitespace-nowrap text-ink-2 uppercase"
               >
-                <TechIcon name={item.icon ?? item.name} className="size-4" />
+                <TechIcon name={item.icon ?? item.name} className="size-4 text-accent-ink" />
                 {item.name}
               </li>
             ))}

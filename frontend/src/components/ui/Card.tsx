@@ -7,7 +7,7 @@ import { responsiveImage } from '@/lib/images'
 const cardBase =
   'flex min-w-0 flex-col overflow-hidden rounded-card bg-surface text-ink shadow-card no-underline'
 const cardInteractive =
-  'transition-[transform,box-shadow] duration-[180ms] hover:-translate-y-0.5 hover:shadow-card-hover'
+  'transition-[transform,box-shadow] duration-200 hover:-translate-y-0.5 hover:shadow-card-hover'
 
 interface CardProps {
   /** Makes the whole card a link with the hover lift. Internal paths use React Router. */
@@ -22,7 +22,7 @@ interface CardProps {
   children: ReactNode
 }
 
-/** Surface with a 1px ring and 14px radius. Compose with CardMedia, CardBody, etc. */
+/** Flat surface with a hairline ring (purple glow on hover). Compose with CardMedia, CardBody… */
 export function Card({
   href,
   interactive = false,
@@ -76,7 +76,7 @@ export function CardMedia({ src, alt = '', width = 640, height = 360, className 
       {src && (
         <img
           {...responsiveImage(src, [400, 800])}
-          sizes="(min-width: 1001px) 344px, (min-width: 601px) 50vw, 100vw"
+          sizes="(min-width: 601px) 380px, 100vw"
           alt={alt}
           width={width}
           height={height}
@@ -90,16 +90,7 @@ export function CardMedia({ src, alt = '', width = 640, height = 360, className 
 }
 
 export function CardBody({ className, children }: { className?: string; children: ReactNode }) {
-  return (
-    <div
-      className={cx(
-        'flex flex-1 flex-col gap-1 px-3.5 pt-3 pb-3.5 sm:gap-1.5 sm:px-4 sm:pt-3.5 sm:pb-4',
-        className,
-      )}
-    >
-      {children}
-    </div>
-  )
+  return <div className={cx('flex flex-1 flex-col gap-2 p-5 sm:p-6', className)}>{children}</div>
 }
 
 export function CardTitle({
@@ -110,18 +101,16 @@ export function CardTitle({
   children: ReactNode
 }) {
   return (
-    <Tag className="text-[14.5px] leading-[1.3] font-semibold tracking-normal sm:text-[15px]">
+    <Tag className="text-[15.5px] leading-[1.3] font-medium tracking-[-0.01em] sm:text-base">
       {children}
     </Tag>
   )
 }
 
-/** Muted description, clamped to 2 lines on phones and 3 above. */
+/** Muted description, clamped to 3 lines. */
 export function CardText({ children }: { children: ReactNode }) {
   return (
-    <p className="line-clamp-2 text-[13px] leading-normal text-ink-3 sm:line-clamp-3 sm:text-[13.5px]">
-      {children}
-    </p>
+    <p className="line-clamp-3 text-[13.5px] leading-relaxed text-ink-3 sm:text-sm">{children}</p>
   )
 }
 

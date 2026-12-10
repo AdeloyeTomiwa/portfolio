@@ -27,10 +27,14 @@ function watchErrors(page: Page): string[] {
 
 test('home loads with every section', async ({ page }) => {
   const errors = watchErrors(page)
-  const profile = (await (await page.request.get('/api/v1/profile')).json()) as { headline: string }
+  const profile = (await (await page.request.get('/api/v1/profile')).json()) as {
+    name: string
+    headline: string
+  }
 
   await page.goto('/')
-  await expect(page.getByRole('heading', { level: 1 })).toHaveText(profile.headline)
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText(`Hi, I'm ${profile.name}`)
+  await expect(page.getByText(profile.headline, { exact: false }).first()).toBeVisible()
   await expect(page.getByRole('link', { name: 'See my work' })).toBeVisible()
 
   for (const [id, title] of SECTIONS) {

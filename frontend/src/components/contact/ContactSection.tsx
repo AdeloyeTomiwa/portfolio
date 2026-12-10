@@ -42,13 +42,13 @@ export function ContactSection() {
     <Section
       id="contact"
       offscreen
-      tone="soft"
+      eyebrow="Contact"
       title="Let's work together"
       description="Hiring for a backend or full stack role, or need a web app built? Send me a message."
     >
-      <div ref={ref} className="mx-auto max-w-[640px]" onFocusCapture={() => setNear(true)}>
+      <div ref={ref} onFocusCapture={() => setNear(true)}>
         {profile && (
-          <p className="mb-5 text-center text-[15px] text-ink-3">
+          <p className="mb-5 text-[15px] text-ink-3">
             Prefer email? Write to <ProtectedEmail email={profile.email} />
           </p>
         )}

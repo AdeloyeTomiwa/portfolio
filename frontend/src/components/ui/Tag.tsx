@@ -11,7 +11,9 @@ interface TagProps {
 export function Tag({ label, icon }: TagProps) {
   return (
     <li className="inline-flex items-center gap-[5px] text-xs font-medium whitespace-nowrap text-ink-2 sm:text-[12.5px]">
-      {icon !== null && <TechIcon name={icon ?? label} className="size-[13px] sm:size-3.5" />}
+      {icon !== null && (
+        <TechIcon name={icon ?? label} className="size-[13px] text-accent-ink sm:size-3.5" />
+      )}
       {label}
     </li>
   )

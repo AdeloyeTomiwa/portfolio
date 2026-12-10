@@ -7,33 +7,32 @@ import { StatsPanelBlock } from './StatsPanel'
 
 const HIGHLIGHTS: Array<{ label: string; icon: ReactNode }> = [
   {
-    label: 'Python & FastAPI',
+    label: 'Python, React & PostgreSQL',
     icon: (
-      <span className="flex -space-x-1">
+      <span className="flex -space-x-1 text-accent-ink">
         <TechIcon name="python" className="size-4" />
-        <TechIcon name="fastapi" className="size-4" />
+        <TechIcon name="react" className="size-4" />
       </span>
     ),
   },
-  { label: 'React', icon: <TechIcon name="react" className="size-4" /> },
+  { label: 'Fintech: lending, payments, e-invoicing', icon: <BoltIcon /> },
   { label: 'ISO 27001 / 9001 background', icon: <ShieldIcon /> },
 ]
 
 /**
- * About (#about): profile.about, three highlight chips and the stats panel, on the grey band
- * (the reference puts its stats inside a grey "about" section the same way).
+ * About (#about): profile.about, three highlight chips and the stats panel.
  */
 export function AboutSection() {
   const { data: profile, isPending, isError, refetch, isRefetching } = useProfile()
 
   return (
-    <Section id="about" tone="soft" title="About me">
-      <div className="mx-auto max-w-[640px] text-center">
+    <Section id="about" eyebrow="About" title="About me">
+      <div className="max-w-[680px]">
         {isPending ? (
           <div
             role="status"
             aria-label="Loading about"
-            className="flex flex-col items-center gap-2.5"
+            className="flex flex-col items-start gap-2.5"
           >
             <Skeleton shape="text" className="w-full text-base" />
             <Skeleton shape="text" className="w-11/12 text-base" />
@@ -56,11 +55,11 @@ export function AboutSection() {
           </div>
         )}
 
-        <ul aria-label="Highlights" className="mt-6 flex flex-wrap justify-center gap-2.5">
+        <ul aria-label="Highlights" className="mt-6 flex flex-wrap gap-2.5">
           {HIGHLIGHTS.map((h) => (
             <li
               key={h.label}
-              className="inline-flex h-[34px] items-center gap-2 rounded-full bg-surface px-3.5 text-sm font-medium text-ink shadow-card"
+              className="inline-flex h-[34px] items-center gap-2 rounded-nav bg-surface px-3.5 text-[13px] font-medium text-ink-2 shadow-card"
             >
               {h.icon}
               {h.label}
@@ -73,6 +72,14 @@ export function AboutSection() {
         <StatsPanelBlock />
       </div>
     </Section>
+  )
+}
+
+function BoltIcon() {
+  return (
+    <svg aria-hidden="true" viewBox="0 0 24 24" className="size-4 text-accent" fill="currentColor">
+      <path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z" />
+    </svg>
   )
 }
 

@@ -13,8 +13,8 @@ export function ExperienceSection() {
   const { data: jobs, isPending, isError, refetch, isRefetching } = useExperience()
 
   return (
-    <Section id="experience" offscreen tone="soft" title="Experience">
-      <div className="mx-auto max-w-[760px]">
+    <Section id="experience" offscreen eyebrow="Work" title="Experience">
+      <div>
         {isPending ? (
           <TimelineSkeleton />
         ) : isError ? (
@@ -52,7 +52,7 @@ function TimelineDot({ tech }: { tech: boolean }) {
         'absolute top-[22px] left-0 size-[15px] rounded-full border-[3px]',
         tech
           ? 'border-canvas bg-accent shadow-[0_0_0_3px_var(--accent-soft)]'
-          : 'border-ink-4 bg-soft',
+          : 'border-ink-4 bg-canvas',
       )}
     />
   )
@@ -67,10 +67,10 @@ function ExperienceCard({ job }: { job: Experience }) {
   const hidden = job.bullets.length - COLLAPSED_BULLETS
 
   return (
-    <article className="rounded-card bg-surface px-4 py-4 shadow-card sm:px-5">
+    <article className="rounded-card bg-surface p-5 shadow-card sm:p-6">
       <header className="flex flex-col gap-0.5 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
         <div className="min-w-0">
-          <h3 className="text-base leading-snug font-semibold tracking-normal">{job.role}</h3>
+          <h3 className="text-base leading-snug font-medium tracking-[-0.01em]">{job.role}</h3>
           <p className="text-sm text-ink-2">{job.company}</p>
         </div>
         <p className="shrink-0 text-[13px] text-ink-3 tabular-nums">
@@ -81,7 +81,7 @@ function ExperienceCard({ job }: { job: Experience }) {
       {job.bullets.length > 0 && (
         <ul
           id={listId}
-          className="mt-3 list-disc space-y-1.5 pl-[1.1em] text-[14.5px] leading-[1.55] text-ink-2 marker:text-ink-4"
+          className="mt-3 list-disc space-y-1.5 pl-[1.1em] text-[14.5px] leading-[1.6] text-ink-2 marker:text-accent-ink"
         >
           {visible.map((bullet) => (
             <li key={bullet}>{bullet}</li>

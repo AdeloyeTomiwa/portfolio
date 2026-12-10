@@ -34,19 +34,21 @@ const base =
 
 const variants: Record<ButtonVariant, string> = {
   primary:
-    'bg-accent text-white hover:bg-accent-hover ' +
+    'bg-accent text-accent-on hover:bg-accent-hover ' +
     'disabled:bg-fill disabled:text-ink-4 aria-disabled:bg-fill aria-disabled:text-ink-4',
-  secondary: 'bg-fill text-ink hover:bg-fill-hover disabled:text-ink-4 aria-disabled:text-ink-4',
+  secondary:
+    'bg-fill text-ink shadow-[inset_0_0_0_1px_var(--hair)] hover:bg-fill-hover ' +
+    'disabled:text-ink-4 aria-disabled:text-ink-4',
   ghost:
     'p-0 text-sm text-accent-ink underline-offset-2 hover:underline ' +
     'disabled:text-ink-4 aria-disabled:text-ink-4',
 }
 
-// Reference sizes: nav CTA 32px / r9, generic 40px pill, hero 44px pill (42px at <=1000px).
+// Squared corners to match the flat cards: nav CTA 32px, generic 40px, hero 44px (42px <=1000px).
 const sizes: Record<ButtonSize, string> = {
-  sm: 'h-8 rounded-[9px] px-3.5 text-[13.5px]',
-  md: 'h-10 rounded-full px-[18px] text-sm',
-  lg: 'h-[42px] rounded-full px-5 text-[14.5px] lg:h-11 lg:px-[22px] lg:text-[15px]',
+  sm: 'h-8 rounded-nav px-3.5 text-[13.5px]',
+  md: 'h-10 rounded-nav px-[18px] text-sm',
+  lg: 'h-[42px] rounded-nav px-5 text-[14.5px] lg:h-11 lg:px-[22px] lg:text-[15px]',
 }
 
 function isInternal(href: string): boolean {

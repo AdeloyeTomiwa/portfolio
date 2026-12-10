@@ -15,8 +15,8 @@ export function SocialsSection() {
   const links = socialLinks(profile)
 
   return (
-    <Section id="socials" offscreen title="Find me online">
-      <div className="mx-auto max-w-[560px] overflow-hidden rounded-card bg-surface shadow-card">
+    <Section id="socials" offscreen eyebrow="Socials" title="Find me online">
+      <div className="overflow-hidden rounded-card bg-surface shadow-card">
         {isPending ? (
           <div role="status" aria-label="Loading links" className="flex flex-col gap-4 p-[18px]">
             <Skeleton shape="text" className="w-1/2 text-[15px]" />

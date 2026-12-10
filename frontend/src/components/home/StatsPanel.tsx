@@ -51,7 +51,7 @@ function StatsPanel({ stats }: { stats: Stat[] }) {
           <dt className="order-2 mt-1 text-[11.5px] leading-[1.3] text-ink-3 sm:text-[13px]">
             {stat.label}
           </dt>
-          <dd className="text-2xl leading-[1.1] font-semibold tracking-[-0.02em] tabular-nums sm:text-[28px]">
+          <dd className="text-2xl leading-[1.1] font-medium tracking-[-0.02em] text-highlight tabular-nums sm:text-[28px]">
             <CountUp value={stat.value} suffix={stat.suffix} />
           </dd>
         </div>

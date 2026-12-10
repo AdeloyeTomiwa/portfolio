@@ -91,7 +91,7 @@
 .case-study pre {
   overflow-x: auto;
   border-radius: var(--r-card);
-  background: var(--soft);
+  background: var(--surface-solid);
   box-shadow: var(--elev-card);
   padding: 16px 18px;
   font-size: 13.5px;
@@ -100,40 +100,38 @@
 .case-study pre code {
   font-family: var(--font-mono);
 }
-/* highlight.js: the github theme sets its own background; keep ours. */
-.case-study pre code.hljs {
-  background: transparent;
-  padding: 0;
+/* Code highlighting in the brand palette only (no highlight.js theme file):
+   keywords purple, strings and numbers yellow-toned, comments muted. Works in both themes. */
+.case-study .hljs {
+  color: var(--ink);
 }
-
-/* Dark theme token colours (github-dark palette), applied over the light github theme. */
-:root[data-theme='dark'] .case-study .hljs {
-  color: #e6edf3;
+.case-study .hljs-keyword,
+.case-study .hljs-type,
+.case-study .hljs-built_in,
+.case-study .hljs-meta,
+.case-study .hljs-tag,
+.case-study .hljs-name,
+.case-study .hljs-selector-tag {
+  color: var(--accent-ink);
 }
-:root[data-theme='dark'] .case-study .hljs-keyword,
-:root[data-theme='dark'] .case-study .hljs-type,
-:root[data-theme='dark'] .case-study .hljs-built_in {
-  color: #ff7b72;
+.case-study .hljs-string,
+.case-study .hljs-regexp,
+.case-study .hljs-number,
+.case-study .hljs-literal,
+.case-study .hljs-attr,
+.case-study .hljs-attribute,
+.case-study .hljs-variable,
+.case-study .hljs-symbol {
+  color: var(--danger-ink);
 }
-:root[data-theme='dark'] .case-study .hljs-string,
-:root[data-theme='dark'] .case-study .hljs-regexp {
-  color: #a5d6ff;
+.case-study .hljs-title,
+.case-study .hljs-title.function_,
+.case-study .hljs-section {
+  color: var(--ink);
+  font-weight: 600;
 }
-:root[data-theme='dark'] .case-study .hljs-title,
-:root[data-theme='dark'] .case-study .hljs-title.function_ {
-  color: #d2a8ff;
-}
-:root[data-theme='dark'] .case-study .hljs-number,
-:root[data-theme='dark'] .case-study .hljs-literal,
-:root[data-theme='dark'] .case-study .hljs-attr,
-:root[data-theme='dark'] .case-study .hljs-variable {
-  color: #79c0ff;
-}
-:root[data-theme='dark'] .case-study .hljs-comment {
-  color: #8b949e;
-}
-:root[data-theme='dark'] .case-study .hljs-meta,
-:root[data-theme='dark'] .case-study .hljs-tag,
-:root[data-theme='dark'] .case-study .hljs-name {
-  color: #7ee787;
+.case-study .hljs-comment,
+.case-study .hljs-quote {
+  color: var(--ink-3);
+  font-style: italic;
 }

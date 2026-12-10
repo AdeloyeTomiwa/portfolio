@@ -75,7 +75,7 @@ export function MessagesPage() {
           >
             {f}
             {f === 'inbox' && filter === 'inbox' && unread > 0 && (
-              <span className="ml-1.5 rounded-full bg-accent px-1.5 text-[11px] text-white">
+              <span className="ml-1.5 rounded-full bg-accent px-1.5 text-[11px] text-accent-on">
                 {unread}
               </span>
             )}
