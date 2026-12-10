@@ -164,17 +164,24 @@ jobs:
           exit 1
 
   deploy-web:
-    name: Deploy site (Vercel)
+    name: Deploy site + admin (Netlify)
     needs: [deploy-api]
     runs-on: ubuntu-latest
     environment: production
     concurrency:
       group: deploy-production-web
       cancel-in-progress: false
+    defaults:
+      run:
+        working-directory: frontend
     env:
-      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
-      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
-      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
+      API_ORIGIN: ${{ vars.API_URL }} # Netlify proxies /api/* here (dist/_redirects)
+      SITE_URL: ${{ vars.SITE_URL }}
+      VITE_SITE_URL: ${{ vars.SITE_URL }}
+      VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+      VITE_ANALYTICS_DOMAIN: ${{ vars.ANALYTICS_DOMAIN }}
+      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
       PRERENDER: '1' # a failed pre-render fails the deploy instead of shipping an empty shell
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
@@ -184,18 +191,15 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
           cache: npm
           cache-dependency-path: frontend/package-lock.json
-      - run: npm install --global vercel@latest
-      # Built here, not on Vercel: the pre-render needs Chrome and reads the live API.
-      - name: Pull Vercel settings and production env vars
-        run: vercel pull --yes --environment=production --token="$VERCEL_TOKEN"
-      - name: Build (npm ci + npm run build in frontend/)
-        run: vercel build --prod --token="$VERCEL_TOKEN"
-      - name: Deploy
-        run: vercel deploy --prebuilt --prod --token="$VERCEL_TOKEN"
+      - run: npm ci
+      # Built here, not on Netlify: the pre-render needs Chrome and reads the live API.
+      - name: Build and pre-render against the live API
+        run: npm run build
+      - name: Deploy to Netlify
+        run: npx --yes netlify-cli@latest deploy --prod --dir dist --no-build --message "${GITHUB_SHA:0:12}"
       - name: Check the live site
-        env:
-          SITE_URL: ${{ vars.SITE_URL }}
         run: |
           curl -fsS "$SITE_URL/" | grep -q '<h1' || { echo "::error::home page has no <h1>"; exit 1; }
           curl -fsS -o /dev/null "$SITE_URL/sitemap.xml"
           curl -fsS -o /dev/null "$SITE_URL/admin/login"
+          curl -fsS "$SITE_URL/api/v1/health/live" | grep -q '"ok"' || { echo "::error::/api proxy broken"; exit 1; }

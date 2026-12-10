@@ -5,7 +5,9 @@
 //
 // Env:
 //   SITE_URL / VITE_SITE_URL   public origin, e.g. https://oluwatomiwa.dev (required in production)
-//   PRERENDER_API_URL          API to read content from (default VITE_API_URL, else localhost:8000)
+//   API_ORIGIN                 FastAPI backend origin; Netlify proxies /api/* to it (_redirects)
+//   PRERENDER_API_URL          API to read content from (default VITE_API_URL, then API_ORIGIN,
+//                              else localhost:8000)
 //   PRERENDER=0                skip pre-rendering; PRERENDER=1 make any problem fail the build
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { createServer } from 'node:http'
@@ -20,9 +22,12 @@ const SITE_URL = (
   process.env.VITE_SITE_URL ||
   'http://localhost:5180'
 ).replace(/\/$/, '')
+// Public origin of the FastAPI backend, e.g. https://portfolio-api.onrender.com (Netlify proxy).
+const API_ORIGIN = (process.env.API_ORIGIN ?? '').replace(/\/$/, '')
 const API_URL = (
   process.env.PRERENDER_API_URL ||
   process.env.VITE_API_URL ||
+  API_ORIGIN ||
   'http://localhost:8000'
 ).replace(/\/$/, '')
 const MODE = process.env.PRERENDER // "0" = off, "1" = required
@@ -38,22 +43,24 @@ if (!process.env.SITE_URL && !process.env.VITE_SITE_URL) {
   )
 }
 
-// --- 0. The CSP in vercel.json must allow the API this build talks to -------------------------
-const PUBLIC_API = (process.env.VITE_API_URL ?? '').replace(/\/$/, '')
-const VERCEL_JSON = resolve(DIST, '..', 'vercel.json')
-if (PUBLIC_API && existsSync(VERCEL_JSON)) {
-  const csp = JSON.parse(readFileSync(VERCEL_JSON, 'utf8'))
-    .headers.flatMap((h) => h.headers)
-    .find((h) => h.key === 'Content-Security-Policy')?.value
-  const origin = new URL(PUBLIC_API).origin
-  const directive = (name) => csp?.match(new RegExp(`${name} ([^;]*)`))?.[1].split(/\s+/) ?? []
-  for (const name of ['connect-src', 'img-src']) {
-    if (!directive(name).includes(origin)) {
-      throw new Error(
-        `vercel.json: the Content-Security-Policy ${name} does not allow ${origin} (VITE_API_URL). ` +
-          'Replace api.yourdomain.dev with your API domain.',
-      )
-    }
+// --- 0. Netlify routing (dist/_redirects) ------------------------------------------------------
+// Netlify serves existing files first (pre-rendered pages, assets), then these rules in order:
+//   /api/*  -> the FastAPI backend (API_ORIGIN), proxied so the browser stays on the site's origin
+//              (first-party admin cookie, no CORS, CSP connect-src 'self')
+//   /*      -> app-shell.html: client-rendered routes (admin, 404, projects added after the build)
+if (API_ORIGIN) {
+  writeFileSync(
+    join(DIST, '_redirects'),
+    `/api/*  ${API_ORIGIN}/api/:splat  200!\n/*  /app-shell.html  200\n`,
+  )
+  log(`wrote _redirects: /api/* -> ${API_ORIGIN}`)
+} else {
+  writeFileSync(join(DIST, '_redirects'), '/*  /app-shell.html  200\n')
+  // NETLIFY is set in Netlify's own build environment.
+  if (process.env.NETLIFY) {
+    throw new Error(
+      'API_ORIGIN is not set: the deployed site would have no API (/api/* not proxied)',
+    )
   }
 }
 

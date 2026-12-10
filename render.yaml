@@ -1,4 +1,5 @@
-# Render Blueprint for the API (docs/DEPLOY.md, step 4). The database lives on Neon.
+# Render Blueprint for the API (docs/DEPLOY.md). The database lives on Neon; the website and
+# admin are on Netlify, which proxies /api/* to this service.
 # Values marked `sync: false` are prompted for when the Blueprint is created; set them in the
 # Render dashboard afterwards (Environment tab). Never commit real secrets here.
 services:
@@ -11,16 +12,15 @@ services:
     plan: free # starter ($7/mo) removes the cold start after 15 min idle
     region: frankfurt # closest Render region to Lagos; match your Neon region
     healthCheckPath: /api/v1/health/live # no DB query, so Neon can scale to zero
-    # Deploys come from GitHub Actions (.github/workflows/deploy.yml) after the tests pass.
-    autoDeployTrigger: 'off'
+    # 'commit': every push to main deploys. Once GitHub Actions runs (ci.yml deploy-api job),
+    # switch to 'off' in the dashboard so only tested commits deploy.
+    autoDeployTrigger: commit
     envVars:
       - key: ENVIRONMENT
         value: production
       - key: DATABASE_URL # Neon *direct* connection string (pooling off), ?sslmode=require
         sync: false
-      - key: FRONTEND_ORIGINS # https://yourdomain.dev,https://www.yourdomain.dev
-        sync: false
-      - key: PUBLIC_API_URL # https://api.yourdomain.dev
+      - key: FRONTEND_ORIGINS # https://<your-site>.netlify.app (+ your custom domain, comma-separated)
         sync: false
       - key: JWT_SECRET
         generateValue: true
@@ -30,7 +30,7 @@ services:
         sync: false
       - key: CONTACT_TO_EMAIL
         sync: false
-      - key: EMAIL_FROM # e.g. Portfolio <hello@yourdomain.dev> (domain verified in Resend)
+      - key: EMAIL_FROM # e.g. Name <hello@yourdomain.dev>, on a domain verified in Resend
         sync: false
       - key: TURNSTILE_SECRET
         sync: false

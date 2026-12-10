@@ -10,6 +10,8 @@ export default defineConfig({
   timeout: 90_000,
   fullyParallel: true,
   workers: 4,
+  // One retry in CI: a test that only passes on retry is reported as flaky, not hidden.
+  retries: process.env.CI ? 1 : 0,
   reporter: [['list']],
   use: {
     baseURL: `http://localhost:${PORT}`,

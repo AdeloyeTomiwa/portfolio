@@ -40,5 +40,5 @@ test-results/
 playwright-report/
 coverage/
 
-# Vercel CLI
-.vercel/
+# Netlify CLI
+.netlify/

@@ -1,6 +1,6 @@
 # Launch checklist
 
-Do these once the site is deployed (docs/DEPLOY.md, steps 1–12), before sharing the link.
+Do these once the site is deployed (docs/DEPLOY.md), before sharing the link.
 Tick each box as you go.
 
 ## Content
@@ -32,7 +32,7 @@ Tick each box as you go.
 - [ ] It arrives in your inbox (`CONTACT_TO_EMAIL`). **Reply** goes to the sender's address.
 - [ ] The sender gets the automatic "thanks" email.
 - [ ] Admin → Messages shows it; mark it read and archive it.
-- [ ] Not in spam. If it is, finish Resend's DMARC record (DEPLOY.md step 4) and mark it
+- [ ] Not in spam. If it is, finish Resend's DMARC record (DEPLOY.md step 6) and mark it
       "not spam".
 
 ## Quality
@@ -56,7 +56,7 @@ Tick each box as you go.
 ## Search engines
 
 - [ ] **Google Search Console** (<https://search.google.com/search-console>):
-  1. **Add property → Domain** → `yourdomain.dev`.
+  1. **Add property → Domain** → your domain.
   2. Verify with the **TXT record** it gives you at your DNS provider.
   3. **Sitemaps** → submit `https://yourdomain.dev/sitemap.xml` and wait for status
      **Success**.
