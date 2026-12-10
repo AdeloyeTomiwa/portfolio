@@ -8,7 +8,7 @@ declare global {
 /** Public site origin for canonical and Open Graph URLs (VITE_SITE_URL, else the current origin). */
 export const SITE_URL = (import.meta.env.VITE_SITE_URL || window.location.origin).replace(/\/$/, '')
 
-export const SITE_NAME = 'Oluwatomiwa Adeloye'
+export const SITE_NAME = 'SpeedLord'
 export const DEFAULT_OG_IMAGE = '/og-image.png'
 
 /** True while the build-time pre-renderer is taking its HTML snapshot. */

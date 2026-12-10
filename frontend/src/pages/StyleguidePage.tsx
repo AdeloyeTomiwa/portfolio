@@ -55,8 +55,8 @@ export default function StyleguidePage() {
           <Group title="Logo">
             <div className="flex flex-wrap items-center gap-8">
               <Logo />
-              <LogoMark className="size-12" title="AO monogram" />
-              <LogoMark className="size-6" title="AO monogram, 24px" />
+              <LogoMark className="size-12" title="Profile photo" />
+              <LogoMark className="size-6" title="Profile photo, 24px" />
             </div>
           </Group>
         </Section>
