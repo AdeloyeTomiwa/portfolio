@@ -1,248 +1,143 @@
 # Style guide
 
-Visual system for Oluwatomiwa Adeloye's portfolio. It copies the **look and feel** of
-[mrbayo.dev](https://mrbayo.dev) (layout, spacing, type scale, buttons, cards, motion) and uses
-my own name, content, logo and photo. Per the PRD, the accent is **deep teal**, not mrbayo.dev's
-maroon, so the site does not read as a copy. Every other value matches the reference.
+Visual system for Adeloye Oreoluwa Oluwatomiwa's portfolio ("SpeedLord"). The look is inspired by
+[stephcrown.com](https://www.stephcrown.com): a dark, quiet single column, big lightly weighted
+headings with a muted greeting, uppercase letter-spaced labels, flat hairline cards and a
+monochrome tech stack. Its own touches are the **yellow and purple** palette and a live **3D
+particle globe** behind every page (site, admin and `/styleguide`). All content, the logo and the
+photo are mine. Nothing is copied from the reference's code or assets.
 
-**Source.** The values come from mrbayo.dev's compiled stylesheet
-(`/_next/static/chunks/10qf9297t2_rd.css`, fetched 26 Nov 2026) and a 1440 px desktop
-screenshot. The stylesheet repeats some selectors, so later rules override earlier ones; the
-tables give the value that finally applies. `docs/ref-desktop.png` and `docs/ref-mobile.png` did
-not exist, so mobile values come from the stylesheet's `@media` rules, not a screenshot.
-
-**Code.** The tokens live in `frontend/src/styles/tokens.css` (CSS variables, light and dark),
-are mapped to Tailwind in `frontend/src/index.css` (`@theme inline`), and are used by the
-components in `frontend/src/components/ui`. You can see them all at **`/styleguide`**.
-
-Legend: **Exact** = read from the CSS · **Adapted** = deliberately changed · **Chosen** = not
-on the reference, so I picked a value.
+**Code.** Tokens live in `frontend/src/styles/tokens.css` (CSS variables, dark by default and a
+light theme), are mapped to Tailwind in `frontend/src/index.css` (`@theme inline`) and are used
+by the components in `frontend/src/components/ui`. You can see them all at **`/styleguide`**.
+Components never use raw hex; colour comes only from tokens.
 
 ---
 
 ## 1. Colour
 
-The reference is near-monochrome: Apple-style greys ("ink"), white and off-white surfaces, one
-accent. Sections alternate between white and `soft` grey.
+**Two brand colours only.** Yellow fills things you click or should notice (primary buttons,
+the "Hire me" CTA, big numbers on dark, focus rings on dark, active-nav underline). Purple is
+for text accents (eyebrows, links, "Featured" badges, markers) and the background glow.
+Everything else is a purple-tinted neutral ramp. Status colours stay inside the palette:
+problems are yellow (dark) / dark yellow-brown text (light), success is purple, and both always
+come with text, never colour alone.
 
-| Token | Reference (light) | **Ours (light)** | **Ours (dark)** | Use | Status |
-|---|---|---|---|---|---|
-| `--canvas` | `#ffffff` (`--white`) | `#ffffff` | `#0b0b0c` | Page background, white sections | Exact / Chosen (dark) |
-| `--soft` | `#f5f5f7` | `#f5f5f7` | `#141416` | Grey sections (`section.grey`) | Exact |
-| `--surface` | `#ffffff` | `#ffffff` | `#1a1a1d` | Cards, stats panel, rows | Exact |
-| `--fill` | `#eff1f4` | `#eff1f4` | `#242428` | Secondary button, inputs, nav hover | Exact |
-| `--fill-hover` | `#e6e9ee` | `#e6e9ee` | `#2e2e33` | Secondary button hover | Exact |
-| `--ink` | `#1d1d1f` | `#1d1d1f` | `#f5f5f7` | Headings, body text | Exact |
-| `--ink-2` | `#48484a` | `#48484a` | `#d1d1d6` | Nav links, labels, tags, about text | Exact |
-| `--ink-3` | `#6e6e73` | `#6e6e73` | `#a1a1a6` | Muted text: leads, card text, stat labels | Exact |
-| `--ink-4` | `#a1a1a6` | `#a1a1a6` | `#6e6e73` | Placeholders, disabled text only | Exact |
-| `--hair` | `#00000014` (8 % black) | `#00000014` | `#ffffff1a` | 1 px dividers, header and marquee lines | Exact |
-| `--accent` | `#690202` maroon (`--brand`) | **`#0f766e`** | `#0f766e` | Primary button, nav CTA, focus ring | **Adapted** |
-| `--accent-hover` | `#7d0a0a` | **`#115e59`** | `#115e59` | Primary button hover | **Adapted** |
-| `--accent-ink` | `#7a1414` (`--brand-ink`) | **`#0f766e`** | `#2dd4bf` | Eyebrows, text links, "Open ›" | **Adapted** |
-| `--accent-soft` | `#69020214` (8 %) | **`#0f766e14`** | `#2dd4bf1f` | Accent badge background | **Adapted** |
-| `--focus-ring` | `#69020229` (16 %) | **`#0f766e29`** | `#2dd4bf40` | 3 px ring on focused inputs | **Adapted** |
-| `--danger` | `#e5484d` / ink `#d02b30` | same | `#ff6369` / `#ff8589` | Input errors | Exact |
-| `--success` | `#1daa61` / ink `#15803d` | same | `#3dd68c` / `#4ade80` | Success messages | Exact |
-| `--header-bg` | `#ffffffd1` (82 % white) | same | `#0b0b0cd1` | Sticky header behind blur | Exact |
+| Token | Dark (default) | Light | Use |
+|---|---|---|---|
+| `--canvas` | `#0c0a12` | `#fbfaff` | Page background |
+| `--soft` | `#110e19b3` | `#f3effbcc` | Banded sections (translucent so the 3D shows through) |
+| `--surface` / `--surface-solid` | `#16121fe6` / `#16121f` | `#ffffffeb` / `#ffffff` | Cards, panels / code blocks |
+| `--fill` / `--fill-hover` | `#221c2e` / `#2c2440` | `#efeaf8` / `#e5ddf4` | Secondary buttons, inputs |
+| `--ink` … `--ink-4` | `#f5f3fa` `#d9d3e6` `#a99fbd` `#6f6683` | `#17111f` `#3d3350` `#5f5475` `#9d93ad` | Text, strongest to faintest |
+| `--hair` | `#ffffff14` | `#17111f14` | 1 px dividers |
+| `--accent` / `--accent-hover` | `#facc15` / `#fde047` | same | Yellow fills |
+| `--accent-on` | `#15111c` | `#17111f` | Text on yellow |
+| `--accent-ink` | `#c4b5fd` | `#6d28d9` | Purple text accents |
+| `--accent-soft` | `#a78bfa24` | `#7c3aed14` | Badge backgrounds |
+| `--highlight` | `#facc15` | `#6d28d9` | Stat numbers (yellow fails contrast on white) |
+| `--focus` | `#facc15` | `#6d28d9` | `:focus-visible` outline |
+| `--danger*` | yellow | `#ca8a04` / ink `#854d0e` | Errors, destructive actions |
+| `--success*` | purple | purple | Success messages and toasts |
+| `--bg3d-purple` / `--bg3d-yellow` | `#a78bfa` / `#facc15` | `#7c3aed` / `#eab308` | 3D globe points |
 
-**Why the hover goes darker.** On the maroon reference, hover is slightly *lighter*. White text
-on a lighter teal (`#0d9488`) only reaches 3.7:1, which fails WCAG AA, so our hover goes darker
-(`#115e59`, 7.6:1).
+**Contrast (WCAG AA needs 4.5:1).** Computed from the values above; axe also checks both themes
+in `e2e/a11y.spec.ts`.
 
-**Contrast checks.** These are WCAG contrast ratios (AA needs 4.5:1 for normal text), computed
-from the hex values above:
-
-| Pair | Light | Dark |
+| Pair | Dark | Light |
 |---|---|---|
-| `ink` on `canvas` | 16.8:1 | 18.1:1 |
-| `ink-3` on `canvas` | 5.1:1 | 7.7:1 |
-| `ink-3` on `soft` | 4.7:1 | 7.2:1 |
-| `ink-2` on `fill` | 8.1:1 | 10.2:1 |
-| White on `accent` | 5.5:1 | 5.5:1 |
-| White on `accent-hover` | 7.6:1 | 7.6:1 |
-| `accent-ink` on `canvas` | 5.5:1 | 10.6:1 |
-| `accent-ink` on `soft` / `surface` | 5.0:1 | 9.3:1 |
+| `ink` on `canvas` | 17.9:1 | 17.8:1 |
+| `ink-3` on `canvas` / `surface` | 7.8 / 7.3:1 | 6.7 / 7.0:1 |
+| `ink-2` on `fill` | 11.3:1 | 10.0:1 |
+| `accent-on` on `accent` / `accent-hover` | 12.1 / 14.1:1 | 12.1 / 14.0:1 |
+| `accent-ink` on `canvas` / `surface` | 10.7 / 10.0:1 | 6.8 / 7.1:1 |
+| `highlight` on `surface` | 12.0:1 | 7.1:1 |
+| `danger-ink` on `surface` | 14.0:1 | 6.9:1 |
+| `focus` on `canvas` | 12.8:1 | 6.8:1 |
 
-`ink-4` (2.6:1) is only for placeholders and disabled states, never body text.
+`ink-4` is only for placeholders, disabled states and decoration, never body text.
 
-**Tech-logo colours.** The marquee and project tags show Simple Icons logos in **full brand
-colour** (as on the reference; the PRD's "monochrome until hover" was not what the reference
-does). A logo too dark to see on the dark theme (e.g. SQLite `#003B57`, GitHub) is drawn in
-`ink` instead.
+**Tech logos** (marquee, tags, skills) are monochrome Simple Icons drawn in `currentColor`
+(purple `accent-ink`), so no third-party brand colour enters the page.
 
 ## 2. Typography
 
-| | Reference | **Ours** | Status |
-|---|---|---|---|
-| Body font | System stack: `-apple-system, "SF Pro Text", "Segoe UI", Roboto, …` | **Inter Variable** (self-hosted, `@fontsource-variable/inter`), then the same system stack | Adapted: SF Pro cannot be self-hosted; Inter is the closest open match and the PRD's pick |
-| Heading font | Same as body (`--font-heading: var(--font)`) | Inter Variable | Exact (same family) |
-| Mono font | `ui-monospace, SFMono-Regular, Menlo, monospace` | **JetBrains Mono Variable**, then the same stack | Adapted (PRD) |
-| Weights used | 400, 500, 600 | 400, 500, 600 | Exact |
-| Smoothing | `-webkit-font-smoothing: antialiased` | same | Exact |
+- **Fonts:** Inter Variable (self-hosted) for everything, JetBrains Mono Variable for code.
+- **Headings:** h1–h3 weight 500, letter spacing −0.02em, line height 1.15. The hero h1 reads
+  "Hi, I'm {name}" with the greeting in `ink-3` and uses `text-wrap: balance`.
+- **Eyebrows / labels:** uppercase, 12 px, letter spacing 0.14em, `accent-ink`. Nav links,
+  footer links, tech-stack items and skill group headings use the same uppercase treatment
+  (0.12em).
+- **Body:** 15–17 px, `ink-2` / `ink-3`; card text clamps to 3 lines at 14 px.
+- Form fields use 16 px text on small screens so iOS doesn't zoom.
 
-**Type scale.** Sizes in px; "≤1000" and "≤600" are the reference's two breakpoints.
+## 3. Layout
 
-| Role | Desktop | ≤1000 | ≤600 | Weight | Line height | Letter spacing | Colour |
-|---|---|---|---|---|---|---|---|
-| Hero h1 | 54 | 34 | 34 (31 ≤380) | 600 | 1.08 | −0.02em | ink |
-| Section h2 | 28 | 28 | 24 | 600 | 1.15 | −0.02em | ink |
-| Hero lead | 18 | 16 | 16 | 400 | 1.5 | 0 | ink-3, max 42ch |
-| Section intro | 16 | 16 | 16 | 400 | 1.5 | 0 | ink-3 |
-| About text | 16 | 16 | 16 | 400 | 1.6 | 0 | ink-2 |
-| Body | 15 | 15 | 15 | 400 | 1.5 | 0 | ink |
-| Stat value | 28 | 28 | 24 | 600 | 1.1 | −0.02em | ink, tabular numbers |
-| Card title | 15 | 15 | 14.5 | 600 | 1.3 | 0 | ink |
-| Eyebrow / text link / nav | 14 | 14 | 14 | 500 | 1.5 | 0 | accent-ink (nav: ink-2) |
-| Card text | 13.5 | 13.5 | 13 | 400 | 1.5 | 0 | ink-3, clamp 3 lines (2 ≤600) |
-| Label / stat label | 13 | 13 | 11.5 (stat) | 400 | 1.5 | 0 | ink-2 / ink-3 |
-| Tag / card meta | 12.5 | 12.5 | 12 | 500 / 400 | 1.5 | 0 | ink-2 / ink-3 |
-| Footer small | 12.5 | | | 400 | | | ink-3 |
+- **One column**, `--content-width` = `--hero-width` = 760 px, sections left-aligned.
+- **Hero:** eyebrow (yellow dot + title), h1, lead with location, inline GitHub / LinkedIn
+  links, "See my work" (primary) and "Hire me" (secondary). Photo on the right in a conic
+  purple→yellow ring with a soft glow (120 / 160 / 176 px).
+- **Projects:** 2-column card grid from 601 px, 1 column below, gap 12 px.
+- **Experience:** vertical timeline; tech roles get a yellow dot, others a hollow one.
+- **Footer:** hairline, uppercase link row + social icons, then "© year {name}" and the
+  SpeedLord mark.
+- Breakpoints: `sm` 601 px, `lg` 1001 px. Anchor offset = header height + 12 px.
 
-- h1–h3 use weight 600, line height 1.15 and −0.01em letter spacing by default.
-- Hero h1 uses `text-wrap: balance`.
-- Form fields use 16 px text at ≤600 px, so iOS doesn't zoom in when a field is tapped.
+## 4. Shape and elevation
 
-## 3. Layout and spacing
-
-| | Value | Status |
+| Token | Value | Used on |
 |---|---|---|
-| Content width | `width: min(1100px, 100% - 40px)`; at ≤600: `100% - 32px` | Exact |
-| Hero width | `min(1040px, 100% - 96px)`; at ≤1000: `100% - 32px` | Exact |
-| Section padding (vertical) | 72 px; at ≤1000: 64 px | Exact |
-| Section header | max-width 640 px, margin-bottom 22 px (≤600: 14 px), usually centred | Exact |
-| Section intro | margin-top 10 px under the h2 | Exact |
-| "All projects ›" link | margin-top 24 px (≤1000: 22 px), centred | Exact |
-| Hero | 2 columns `1fr 320px`, gap 56 px, padding 84 px top / 56 px bottom; ≤1000: 1 column, centred, photo first, padding 36/32 | Exact |
-| Hero photo | Circle, `soft` background, 320 px (≤1000: 150 px), `object-fit: cover; object-position: top` | Exact |
-| Hero buttons | Desktop: 2-column grid, gap 12 px, max 440 px, buttons fill their cell; ≤1000: centred row, gap 10 px | Exact |
-| Card grid | 3 columns (≤1000: 2, ≤600: 1), gap 20 px (≤600: 14 px); a short last row is centred | Exact |
-| Stats panel | 3 columns, max 760 px centred, cells padded 18×20 px with 1 px hairline dividers inset 14 px | Exact |
-| Footer | Padding 40/28 px, grid `1.4fr 1fr 1fr`, gap 32 px (≤600: 2 columns, gap 24 px) | Exact |
-| Spacing grid | Multiples of 2 and 4 px (4, 6, 8, 10, 12, 14, 16, 18, 20, 22, 24, 28, 32 …), close to the PRD's 8 px grid | Exact |
-| Breakpoints | Reference uses max-width 600 / 1000 / 1200. Tailwind is min-width, so ours are `sm` = 601 px, `lg` = 1001 px, `xl` = 1201 px | Adapted (same edges) |
-| Anchor offset | `scroll-margin-top: 56px + 12px` on each section | Exact |
-| Smooth scroll | `html { scroll-behavior: smooth }` (off with reduced motion) | Exact |
+| `--r-card` | 4 px | Cards, panels |
+| `--r-field` | 6 px | Inputs |
+| `--r-nav` | 6 px | All buttons, nav items |
+| `--elev-card` | 1 px hairline ring | Cards at rest |
+| `--elev-card-hover` | purple ring + purple drop glow | Linked cards on hover (with −2 px lift) |
+| `--elev-float` | soft drop + hairline | Menus, dialogs, toasts |
 
-## 4. Radius and shadow
+## 5. Components
 
-| Token | Value | Used on | Status |
-|---|---|---|---|
-| `--radius-card` | 14 px | Cards, stats panel, rows | Exact (`--radius`) |
-| `--radius-field` | 10 px (textarea 12 px) | Inputs, selects | Exact (`--radius-sm`) |
-| `--radius-button` | 999 px (pill) | Hero and section buttons | Exact |
-| `--radius-nav` | 8 px (nav links), 9 px (nav CTA) | Header | Exact |
-| `--shadow-card` | `0 0 0 1px #0000000f, 0 1px 2px #0000000a` | Card, stats, rows at rest | Exact |
-| `--shadow-card-hover` | `0 0 0 1px #0000000f, 0 10px 28px #00000014` | Linked card on hover | Exact |
-| `--shadow-float` | `0 14px 40px #00000029, 0 2px 8px #0000000f` | Menus, popovers | Exact |
-| Dark shadows | Ring `#ffffff14`, drop shadows at 40–50 % black | | Chosen |
+- **Buttons:** primary = yellow with dark text; secondary = `fill` with a hairline; ghost =
+  purple text link ending in "›". Sizes `sm` 32 px, `md` 40 px, `lg` 44 px.
+- **Cards:** `surface`, hairline, media 16/9 (placeholder = purple→yellow gradient), body
+  `p-5 sm:p-6`, uppercase tech stack separated by `·` (CSS, so each item is its own element),
+  footer row with dates and "Live ↗ / Case study ›" above a hairline.
+- **Fields:** `fill` background, 6 px radius, focus ring `--focus-ring`, invalid ring `--danger`.
+- **Header:** sticky, 56 px, `header-bg` with blur; uppercase links with a yellow underline on
+  the active section; small yellow "Hire me". Mobile: menu button, dropdown on `--elev-float`.
+- **Admin:** same tokens and 3D background; frosted sidebar, active item marked with a yellow
+  inset bar, unread badge yellow with dark text, toasts purple (success) / yellow (error).
+- **Code blocks:** `surface-solid`, a palette-only highlight.js theme in `markdown.css`.
 
-## 5. Buttons
+## 6. 3D background (`components/ui/Background3D.tsx`)
 
-All buttons are `inline-flex`, centred, `gap 6px`, weight 500, line height 1, no border,
-`white-space: nowrap`, `transition: background .15s, opacity .15s`. Icons are 15 px.
+- A fixed, `pointer-events: none` layer behind everything (`-z-10`), mounted once in `App.tsx`.
+- Two radial glows (purple top-left, yellow bottom-right) plus a canvas 2D perspective
+  **particle globe**: 620 points on a Fibonacci sphere (360 on small screens), every 7th point
+  yellow, two tilted orbit rings and a faint spiral wireframe, depth-shaded.
+- Slow spin, slight tilt toward the pointer and drift on scroll. On desktop it sits beside the
+  760 px column (cropped at the edge) so it never covers text; on mobile it is centred and faint.
+- Opacity 60 % (35 % below `lg`); light theme 45 % / 25 %.
+- **Performance:** device pixel ratio capped at 1.5, paused while the tab is hidden.
+- **Reduced motion:** a single still frame, no animation.
+- **Pre-rendering / hydration:** renders only on the client (`useSyncExternalStore` returns
+  false on the server and while `isPrerendering()`), so nothing is baked into the HTML.
+- Colours are read from the `--bg3d-*` tokens and re-read when `data-theme` changes.
 
-| Variant | Background | Text | Hover | Reference class |
-|---|---|---|---|---|
-| **Primary** | `accent` | white | `accent-hover` | `.btn-dark` (brand override) |
-| **Secondary** | `fill` | ink | `fill-hover` | `.btn-grey` |
-| **Ghost (text link)** | none | `accent-ink` | underline | `.text-link`: no padding, 14 px, ends with "›" (U+203A, 16 px) |
-| Disabled | `fill` | `ink-4` | none | `cursor: default` |
+## 7. Motion
 
-| Size | Height | Padding | Font | Radius | Used for |
-|---|---|---|---|---|---|
-| `lg` | 44 px (≤1000: 42 px) | 0 22 px (≤1000: 0 20) | 15 px (≤1000: 14.5) | pill | Hero, contact submit |
-| `md` | 40 px | 0 18 px | 14 px | pill | General |
-| `sm` | 32 px | 0 14 px | 13.5 px | 9 px | Header "Hire me" CTA |
+Scroll reveal (opacity + 14 px, 0.5 s, once), card lift (−2 px, 0.18 s), button colour
+(0.15 s), menu drop (0.22 s), marquee (16 s linear, pauses on hover), stat count-up (~1.2 s,
+once), the 3D globe. **Reduced motion** switches all of it off and shows final states.
 
-Focus: `outline: 2px solid accent; outline-offset: 2px` on `:focus-visible`.
+## 8. Themes
 
-## 6. Cards
+- **Default: dark.** `html[data-theme="light"]` switches to light. The choice (light, dark or
+  system) is stored in `localStorage` and applied by a script in `index.html` before first
+  paint, so there is no flash. Without JavaScript the page is dark.
+- Theme switches: the site header (toggle) and the admin sidebar (Light / System / Dark).
 
-| Part | Style |
-|---|---|
-| Card | `surface` background, radius 14, `shadow-card`, flex column, `overflow: hidden`, `transition: transform .18s, box-shadow .18s` |
-| Linked card hover | `translateY(-2px)` and `shadow-card-hover` |
-| Media | Aspect ratio 16/9 (≤600: 16/8), image `object-fit: cover`; placeholder gradient `160deg, #b7c2d6 → #8e9bb4` |
-| Body | Padding 14/16/16 px (≤600: 12/14/14), gap 6 px (≤600: 4) |
-| Title | 15 px / 600 / 1.3 |
-| Text | 13.5 px ink-3, clamped to 3 lines |
-| Tags | Wrapping row, gap 6×12 px; each tag 12.5 px / 500 ink-2 with a 14 px logo, gap 5 px |
-| Footer | `margin-top: auto`, padding-top 12 px, space-between: meta on the left, "Open ›" on the right |
+## 9. Logo
 
-## 7. Form fields
-
-| | Style |
-|---|---|
-| Field | Column, label 13 px ink-2 with margin-bottom 6, field margin-bottom 16 |
-| Input / select | `fill` background, no border, radius 10, min-height 40, padding 9×13 px, 15 px (16 px ≤600), line height 1.4, caret in accent |
-| Focus | Background turns `surface`, ring `0 0 0 3px focus-ring`, no outline |
-| Invalid | `box-shadow: 0 0 0 1.5px danger` |
-| Textarea | Radius 12, min-height 120 (contact message 240; ≤600: 150), `resize: none` |
-| Placeholder | `ink-4` |
-| Submit | Primary button, full width |
-
-## 8. Header
-
-| | Value |
-|---|---|
-| Height | 56 px (`--head-h`) |
-| Behaviour | `position: sticky; top: 0; z-index: 100`. It never hides on scroll |
-| Background | `header-bg` (82 % opaque) with `backdrop-filter: saturate(180%) blur(18px)` |
-| Bottom edge | `box-shadow: inset 0 -1px 0 hair` |
-| Logo | 24 px mark plus 15 px / 600 wordmark, gap 8 |
-| Nav links | 32 px high, padding 0 11, radius 8, 14 px / 500, ink-2; hover: `fill` background and ink; active: ink |
-| CTA | Small primary button (32 px, radius 9, 13.5 px), margin-left 6 |
-| Mobile (≤1000) | Links collapse into a 36 px round menu button. The menu drops down (`menuDrop` .22s ease-out: from opacity 0 and −8 px). Rows are 48 px / 16 px with hairline dividers; page scroll is locked while it's open |
-| Skip link | Fixed top-left, ink background, white 13 px, radius 10; hidden above the screen until focused |
-
-## 9. Tech-badge marquee
-
-| | Value | Status |
-|---|---|---|
-| Placement | Full-width strip directly under the hero, `canvas` background, hairlines top and bottom | Exact |
-| Padding | 18 px vertical (≤1000: 10 px) | Exact |
-| Item | Logo (16 px) + name, 14 px / 500 ink (≤1000: 13 px), gap 9 px | Exact |
-| Gap between items | 40 px (≤1000: 28 px), also as trailing padding per group | Exact |
-| Motion | Reference: 8 copies, `translateX(-12.5%)`. Ours: 4 copies, `translateX(-25%)` (still exactly one copy, same **16 s, linear, infinite** speed), for less rendering work | Adapted (perf) |
-| Direction | Right to left | Exact |
-| Pause on hover | Yes (`animation-play-state: paused` on `:hover`) | Exact |
-| Reduced motion | No animation; items wrap onto lines, shown once | Exact |
-| Accessibility | Copies 2–8 are `aria-hidden`; logos have empty `alt` | Exact |
-
-Our stack in the strip: Python, Flask, FastAPI, React, JavaScript, HTML5, CSS3, MySQL,
-PostgreSQL, SQLite, Git, REST APIs (PRD §1).
-
-## 10. Motion
-
-| Effect | Value | Status |
-|---|---|---|
-| Scroll reveal | From opacity 0 and +14 px down, to rest over `.5s` (opacity and transform), once per element | Exact |
-| Card hover lift | −2 px, `.18s` | Exact |
-| Button background | `.15s` | Exact |
-| Menu drop | `.22s ease-out`, from −8 px | Exact |
-| Fade in | `.2s ease-out` | Exact |
-| Spinner | `.8s linear infinite` rotation | Exact |
-| Counters | Not on the reference (stats render as text). Ours count up once on scroll over ~1.2 s (PRD) | Chosen |
-| Reduced motion | Everything above is switched off; content shows in its final state | Exact (+ ours) |
-
-## 11. Dark mode
-
-**The reference has no dark mode** (no `prefers-color-scheme` rules, no `.dark` class). The PRD
-asks for one (FR-13, P1), so the dark column in §1 is my own design, built on Apple's dark grey
-ramp to match the light one.
-
-- **Default:** follows the system setting.
-- **Override:** `html[data-theme="light" | "dark"]`, set from `localStorage` by a small script
-  in `index.html` before first paint, so there's no flash of the wrong theme.
-- **No JavaScript:** a `@media (prefers-color-scheme: dark)` fallback applies the same colours.
-
-## 12. Logo
-
-My own mark, not derived from mrbayo.dev's logo:
-
-- **Mark:** a 24 px rounded square (radius ≈7 px) in `accent`, with "AO" in white at weight 700
-  (bolder than the 600 headings so the initials hold up at 24 px).
-- **Wordmark:** "Oluwatomiwa" at 15 px / 600 in ink, gap 8 px, as in the reference header.
-
-The component is `components/ui/Logo.tsx`, and `public/favicon.svg` uses the same mark.
+- **Mark:** my photo in a circle (`public/avatar-96.webp`); favicons are the same photo.
+- **Wordmark:** "SpeedLord" next to it. Page titles, the footer and the OG image keep the full
+  name. Component: `components/ui/Logo.tsx`.

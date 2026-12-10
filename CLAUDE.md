@@ -2,8 +2,8 @@
 
 Portfolio for **Adeloye Oreoluwa Oluwatomiwa**, Technical Lead & Full-Stack Engineer (Lagos).
 Spec: `docs/PRD.md`. Content source: the latest CV, mirrored in `backend/app/seed.py` (CV wins over
-the PRD: Cryptware Tech Lead Jun 2026–present; Crestbeam ended May 2026). Layout modelled on
-mrbayo.dev, but accent is deep teal `#0F766E` (never maroon). App screenshots: frontend/public/work.
+the PRD: Cryptware Tech Lead Jun 2026–present; Crestbeam ended May 2026). Look inspired by
+stephcrown.com: dark default, yellow + purple ONLY, 3D globe bg (docs/STYLE.md). Shots: public/work.
 
 ## Stack
 - **frontend/**: React 19, Vite, TypeScript 5.9 (strict), Tailwind CSS v4, React Router, TanStack
