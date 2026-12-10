@@ -189,7 +189,7 @@ Sole developer: product spec, backend, frontend, deployment.
 ## Stack
 
 React, TypeScript, Vite and Tailwind CSS on the frontend; Python, FastAPI, SQLAlchemy, Alembic
-and PostgreSQL on the backend. Hosted on Netlify (site and admin) and Render, with Neon Postgres.
+and PostgreSQL on the backend. Hosted on Vercel (site and admin) and Render, with Neon Postgres.
 
 ## What I built
 
@@ -200,7 +200,7 @@ and PostgreSQL on the backend. Hosted on Netlify (site and admin) and Render, wi
 
 ## Results
 
-Live at adeloyetomiwa.netlify.app.
+Live at adeloyetomiwa.vercel.app.
 """
 
 PROJECTS: list[dict[str, Any]] = [
@@ -296,7 +296,7 @@ PROJECTS: list[dict[str, Any]] = [
             "SQLAlchemy",
             "PostgreSQL",
         ],
-        "live_url": "https://adeloyetomiwa.netlify.app",
+        "live_url": "https://adeloyetomiwa.vercel.app",
         "repo_url": "https://github.com/AdeloyeTomiwa/portfolio",
         "images": ["/work/portfolio.webp"],
         "metrics": [],

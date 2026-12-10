@@ -164,7 +164,7 @@ jobs:
           exit 1
 
   deploy-web:
-    name: Deploy site + admin (Netlify)
+    name: Deploy site + admin (Vercel)
     needs: [deploy-api]
     runs-on: ubuntu-latest
     environment: production
@@ -175,13 +175,14 @@ jobs:
       run:
         working-directory: frontend
     env:
-      API_ORIGIN: ${{ vars.API_URL }} # Netlify proxies /api/* here (dist/_redirects)
+      API_ORIGIN: ${{ vars.API_URL }} # Vercel proxies /api/* here (dist/vercel.json)
       SITE_URL: ${{ vars.SITE_URL }}
       VITE_SITE_URL: ${{ vars.SITE_URL }}
       VITE_TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
       VITE_ANALYTICS_DOMAIN: ${{ vars.ANALYTICS_DOMAIN }}
-      NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
-      NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}
+      VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_PROJECT_ID: ${{ secrets.VERCEL_PROJECT_ID }}
       PRERENDER: '1' # a failed pre-render fails the deploy instead of shipping an empty shell
       PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD: '1'
     steps:
@@ -192,11 +193,12 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
       - run: npm ci
-      # Built here, not on Netlify: the pre-render needs Chrome and reads the live API.
+      # Built here, not on Vercel: the pre-render needs Chrome and reads the live API.
       - name: Build and pre-render against the live API
         run: npm run build
-      - name: Deploy to Netlify
-        run: npx --yes netlify-cli@latest deploy --prod --dir dist --no-build --message "${GITHUB_SHA:0:12}"
+      - name: Deploy to Vercel
+        working-directory: frontend/dist
+        run: npx --yes vercel@latest deploy --prod --yes --token "$VERCEL_TOKEN"
       - name: Check the live site
         run: |
           curl -fsS "$SITE_URL/" | grep -q '<h1' || { echo "::error::home page has no <h1>"; exit 1; }

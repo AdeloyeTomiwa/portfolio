@@ -5,7 +5,7 @@ with a **Check** so you know it worked before moving on.
 
 | Part                                                | Runs on              | Address                                                                  |
 | --------------------------------------------------- | -------------------- | ------------------------------------------------------------------------ |
-| Website + admin panel (one React app, pre-rendered) | Netlify              | `https://<your-site>.netlify.app` (custom domain optional)               |
+| Website + admin panel (one React app, pre-rendered) | Vercel               | `https://<your-site>.vercel.app` (custom domain optional)                |
 | API (FastAPI, Docker)                               | Render               | `https://portfolio-api.onrender.com` (reached through the site's `/api`) |
 | Database (PostgreSQL 18)                            | Neon                 | private connection string                                                |
 | Images and CV                                       | Cloudinary           | `res.cloudinary.com/...`                                                 |
@@ -16,15 +16,16 @@ with a **Check** so you know it worked before moving on.
 
 Everything above has a free tier.
 
-**How the pieces connect.** Netlify serves the website and the admin panel (`/admin`), and
-**proxies every `/api/*` request to Render** (`dist/_redirects`, written by the build from
-`API_ORIGIN`). The browser only ever talks to your Netlify address, which means:
+**How the pieces connect.** Vercel serves the website and the admin panel (`/admin`), and
+**proxies every `/api/*` request to Render** (`dist/vercel.json`, written by the build from
+`API_ORIGIN`, together with the security headers). The browser only ever talks to your Vercel
+address, which means:
 
-- the admin login cookie is first-party, so it works on `*.netlify.app` without buying a domain
+- the admin login cookie is first-party, so it works on `*.vercel.app` without buying a domain
 - there is no cross-origin setup in the browser
 - the security policy simply allows `'self'`
 
-Netlify cannot run the Python API itself; that's why the API is on Render.
+The site is uploaded as static files, so the Python API runs on Render.
 
 ---
 
@@ -39,7 +40,7 @@ You need:
 Keep a private note in the password manager and fill it in as you go:
 
 ```
-SITE_URL             https://<your-site>.netlify.app
+SITE_URL             https://<your-site>.vercel.app
 API_ORIGIN           https://portfolio-api.onrender.com
 NEON_DIRECT_URL      postgresql://...neon.tech/portfolio?sslmode=require
 ADMIN_EMAIL / ADMIN_PASSWORD
@@ -47,7 +48,7 @@ CLOUDINARY_URL       cloudinary://<key>:<secret>@<cloud_name>
 RESEND_API_KEY       re_...                      (once you have a domain)
 TURNSTILE_SITE_KEY / TURNSTILE_SECRET
 RENDER_DEPLOY_HOOK   https://api.render.com/deploy/srv-...?key=...
-NETLIFY_AUTH_TOKEN / NETLIFY_SITE_ID
+VERCEL_TOKEN / VERCEL_ORG_ID / VERCEL_PROJECT_ID
 BACKUP_PASSPHRASE
 ```
 
@@ -55,20 +56,21 @@ Generate random secrets with `python -c "import secrets; print(secrets.token_url
 
 ---
 
-## 1. Netlify site (reserve the address)
+## 1. Vercel project (reserve the address)
 
 ```powershell
 cd frontend
-npx netlify-cli login              # opens the browser: sign up / authorize
-npx netlify-cli sites:create --name <your-site>    # e.g. oluwatomiwa -> oluwatomiwa.netlify.app
-npx netlify-cli link --name <your-site>            # links frontend/ to it (.netlify/, git-ignored)
+npx vercel login                                   # opens the browser: sign up / allow access
+npx vercel project add <your-site>                 # e.g. adeloyetomiwa -> adeloyetomiwa.vercel.app
+npx vercel link --yes --project <your-site>        # links frontend/ to it (.vercel/, git-ignored)
 ```
 
-If the name is taken, try another; it becomes `https://<your-site>.netlify.app` (`SITE_URL`).
-Don't connect the GitHub repo in Netlify's UI: deploys are built where Chrome is available
-(your computer or GitHub Actions) so pages get pre-rendered.
+If the name is taken, try another; it becomes `https://<your-site>.vercel.app` (`SITE_URL`).
+`frontend/.vercel/project.json` holds the project and team ids (`VERCEL_PROJECT_ID`,
+`VERCEL_ORG_ID`). Don't connect the GitHub repo in Vercel's UI: deploys are built where Chrome is
+available (your computer or GitHub Actions) so pages get pre-rendered.
 
-**Check:** <https://app.netlify.com> lists the site (it shows "not deployed yet").
+**Check:** <https://vercel.com/dashboard> lists the project.
 
 ---
 
@@ -123,8 +125,8 @@ on every deploy.
 
 **Check:** `<API_ORIGIN>/api/v1/health` returns `{"status":"ok", ..., "database":"ok"}`.
 
-> **Free plan:** the API sleeps after 15 minutes idle and takes ~1 minute to wake; Netlify's
-> proxy gives up after ~26 s, so the first request after a long pause can fail once. The
+> **Free plan:** the API sleeps after 15 minutes idle and takes ~1 minute to wake; Vercel's
+> proxy can give up before that, so the first request after a long pause can fail once. The
 > 5-minute uptime check (step 9) keeps it awake. The Starter plan removes this entirely.
 
 ---
@@ -132,7 +134,7 @@ on every deploy.
 ## 5. Spam protection: Cloudflare Turnstile
 
 1. Sign up at <https://dash.cloudflare.com> (free).
-2. **Turnstile → Add widget**: name `portfolio`, hostname `<your-site>.netlify.app` (plus your
+2. **Turnstile → Add widget**: name `portfolio`, hostname `<your-site>.vercel.app` (plus your
    custom domain later), mode **Managed**.
 3. **Site Key** → `TURNSTILE_SITE_KEY` (public, used at build time). **Secret Key** →
    `TURNSTILE_SECRET`: set it on Render (Environment → save; it redeploys).
@@ -192,7 +194,8 @@ $env:SITE_URL = "<SITE_URL>"; $env:VITE_SITE_URL = $env:SITE_URL
 $env:VITE_TURNSTILE_SITE_KEY = "<TURNSTILE_SITE_KEY>"   # empty = no widget
 $env:PRERENDER = "1"
 npm run build
-npx netlify-cli deploy --prod --dir dist --no-build
+Copy-Item -Recurse -Force .vercel dist\.vercel   # dist/ is uploaded as-is
+cd dist; npx vercel deploy --prod --yes; cd ..
 ```
 
 **Check:**
@@ -217,8 +220,9 @@ GitHub repo → **Settings**:
    | Secret                   | Value                                                                      |
    | ------------------------ | -------------------------------------------------------------------------- |
    | `RENDER_DEPLOY_HOOK_URL` | `RENDER_DEPLOY_HOOK`                                                       |
-   | `NETLIFY_AUTH_TOKEN`     | Netlify → **User settings → Applications → Personal access tokens → New**  |
-   | `NETLIFY_SITE_ID`        | Netlify → site → **Site configuration → Site ID**                          |
+   | `VERCEL_TOKEN`           | Vercel → **Account settings → Tokens → Create**                            |
+   | `VERCEL_ORG_ID`          | `orgId` in `frontend/.vercel/project.json`                                 |
+   | `VERCEL_PROJECT_ID`      | `projectId` in `frontend/.vercel/project.json`                             |
    | `BACKUP_DATABASE_URL`    | `NEON_DIRECT_URL`                                                          |
    | `BACKUP_PASSPHRASE`      | a new long random string. **If you lose it, the backups can't be opened.** |
 
@@ -241,7 +245,7 @@ Each push to `main` then runs:
 2. **Deploy API**: Render deploys that exact commit, and the job waits until `/health`
    reports it.
 3. **Deploy site + admin**: builds and pre-renders against the live API, uploads to
-   Netlify, then checks the pages and the `/api` proxy.
+   Vercel, then checks the pages and the `/api` proxy.
 
 **Analytics (optional).** Plausible (<https://plausible.io>) is cookie-free and paid after a
 30-day trial.
@@ -280,8 +284,8 @@ The 5-minute API check also keeps the free Render service awake.
 
 ## 10. Custom domain (optional, any time)
 
-1. Netlify → site → **Domain management → Add a domain** → follow its DNS instructions
-   (Netlify DNS, or an A/CNAME record at your registrar). HTTPS is issued automatically.
+1. Vercel → project → **Settings → Domains → Add** → follow its DNS instructions (an A or
+   CNAME record at your registrar). HTTPS is issued automatically.
 2. Render → `FRONTEND_ORIGINS` = `https://yourdomain.dev,<SITE_URL>`.
 3. Turnstile widget → add the hostname.
 4. Update `SITE_URL` (GitHub variable and your build commands) and redeploy, so canonical URLs
@@ -340,7 +344,7 @@ GitHub pauses scheduled workflows after 60 days without repo activity. It emails
 
 **Roll back:**
 
-- **Site:** Netlify → **Deploys** → an older deploy → **Publish deploy**.
+- **Site:** Vercel → project → **Deployments** → an older deployment → **Promote to Production**.
 - **API:** Render → **Events** → an earlier deploy → **Rollback**.
 - **Database:** a code rollback doesn't undo migrations. Use Neon restore if data must go
   back too.
@@ -358,10 +362,10 @@ GitHub pauses scheduled workflows after 60 days without repo activity. It emails
 
 | Symptom                                                               | Likely cause                                                                        |
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------- |
-| Site loads but projects don't; `/api/v1/health` on the site gives 404 | `_redirects` missing: the build ran without `API_ORIGIN`                            |
+| Site loads but projects don't; `/api/v1/health` on the site gives 404 | `vercel.json` has no `/api` rewrite: the build ran without `API_ORIGIN`             |
 | `/api/...` on the site returns 502 or times out once                  | Render free instance waking up; retry, and check the 5-minute monitor               |
-| Admin login loops back to the login page                              | You're on the API's own URL, or a different Netlify URL than `SITE_URL`             |
-| Browser console: CSP error                                            | `frontend/netlify.toml` doesn't allow a new third-party origin you added            |
+| Admin login loops back to the login page                              | You're on the API's own URL, or a different Vercel URL than `SITE_URL`              |
+| Browser console: CSP error                                            | `SECURITY_HEADERS` in `scripts/postbuild.mjs` doesn't allow a new third-party origin |
 | Contact form: "spam check failed"                                     | Turnstile hostname list doesn't include the site, or site key and secret don't pair |
 | Messages saved but no email                                           | Resend not set up yet (step 6), or `EMAIL_FROM` isn't on the verified domain        |
-| `netlify deploy` says the site isn't linked                           | Run `npx netlify-cli link --name <your-site>` in `frontend/`                        |
+| `vercel deploy` asks to set up a new project                          | Copy `frontend/.vercel` into `dist/` first (step 7), or run `vercel link` again     |

@@ -60,6 +60,6 @@ npm run lint && npm run format:check && npm run build
 
 ## Deployment
 
-Production runs on Netlify (website and admin; proxies `/api` to the API), Render (API,
+Production runs on Vercel (website and admin; proxies `/api` to the API), Render (API,
 `backend/Dockerfile`) and Neon (Postgres).
 Step-by-step setup: [docs/DEPLOY.md](docs/DEPLOY.md). Before sharing the link: [docs/LAUNCH.md](docs/LAUNCH.md).

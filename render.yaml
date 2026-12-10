@@ -1,5 +1,5 @@
 # Render Blueprint for the API (docs/DEPLOY.md). The database lives on Neon; the website and
-# admin are on Netlify, which proxies /api/* to this service.
+# admin are on Vercel, which proxies /api/* to this service.
 # Values marked `sync: false` are prompted for when the Blueprint is created; set them in the
 # Render dashboard afterwards (Environment tab). Never commit real secrets here.
 services:
@@ -20,7 +20,7 @@ services:
         value: production
       - key: DATABASE_URL # Neon *direct* connection string (pooling off), ?sslmode=require
         sync: false
-      - key: FRONTEND_ORIGINS # https://<your-site>.netlify.app (+ your custom domain, comma-separated)
+      - key: FRONTEND_ORIGINS # https://<your-site>.vercel.app (+ your custom domain, comma-separated)
         sync: false
       - key: JWT_SECRET
         generateValue: true

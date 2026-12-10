@@ -5,7 +5,7 @@
 //
 // Env:
 //   SITE_URL / VITE_SITE_URL   public origin, e.g. https://oluwatomiwa.dev (required in production)
-//   API_ORIGIN                 FastAPI backend origin; Netlify proxies /api/* to it (_redirects)
+//   API_ORIGIN                 FastAPI backend origin; Vercel proxies /api/* to it (dist/vercel.json)
 //   PRERENDER_API_URL          API to read content from (default VITE_API_URL, then API_ORIGIN,
 //                              else localhost:8000)
 //   PRERENDER=0                skip pre-rendering; PRERENDER=1 make any problem fail the build
@@ -22,7 +22,7 @@ const SITE_URL = (
   process.env.VITE_SITE_URL ||
   'http://localhost:5180'
 ).replace(/\/$/, '')
-// Public origin of the FastAPI backend, e.g. https://portfolio-api.onrender.com (Netlify proxy).
+// Public origin of the FastAPI backend, e.g. https://portfolio-api.onrender.com (Vercel proxy).
 const API_ORIGIN = (process.env.API_ORIGIN ?? '').replace(/\/$/, '')
 const API_URL = (
   process.env.PRERENDER_API_URL ||
@@ -43,25 +43,46 @@ if (!process.env.SITE_URL && !process.env.VITE_SITE_URL) {
   )
 }
 
-// --- 0. Netlify routing (dist/_redirects) ------------------------------------------------------
-// Netlify serves existing files first (pre-rendered pages, assets), then these rules in order:
+// --- 0. Vercel routing and headers (dist/vercel.json) ------------------------------------------
+// Vercel serves existing files first (pre-rendered pages, assets), then these rules in order:
 //   /api/*  -> the FastAPI backend (API_ORIGIN), proxied so the browser stays on the site's origin
 //              (first-party admin cookie, no CORS, CSP connect-src 'self')
 //   /*      -> app-shell.html: client-rendered routes (admin, 404, projects added after the build)
-if (API_ORIGIN) {
-  writeFileSync(
-    join(DIST, '_redirects'),
-    `/api/*  ${API_ORIGIN}/api/:splat  200!\n/*  /app-shell.html  200\n`,
-  )
-  log(`wrote _redirects: /api/* -> ${API_ORIGIN}`)
-} else {
-  writeFileSync(join(DIST, '_redirects'), '/*  /app-shell.html  200\n')
-  // NETLIFY is set in Netlify's own build environment.
-  if (process.env.NETLIFY) {
-    throw new Error(
-      'API_ORIGIN is not set: the deployed site would have no API (/api/* not proxied)',
-    )
-  }
+const SECURITY_HEADERS = {
+  'Content-Security-Policy':
+    "default-src 'self'; script-src 'self' 'unsafe-inline' https://challenges.cloudflare.com https://plausible.io; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://res.cloudinary.com; font-src 'self'; connect-src 'self' https://plausible.io; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests",
+  'Strict-Transport-Security': 'max-age=63072000; includeSubDomains',
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'X-Frame-Options': 'DENY',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+}
+const toHeaders = (obj) => Object.entries(obj).map(([key, value]) => ({ key, value }))
+const vercelConfig = {
+  $schema: 'https://openapi.vercel.sh/vercel.json',
+  // dist/ is uploaded as-is (vercel deploy dist): no build on Vercel.
+  framework: null,
+  buildCommand: '',
+  installCommand: '',
+  outputDirectory: '.',
+  rewrites: [
+    ...(API_ORIGIN ? [{ source: '/api/:path*', destination: `${API_ORIGIN}/api/:path*` }] : []),
+    { source: '/((?!assets/).*)', destination: '/app-shell.html' },
+  ],
+  headers: [
+    {
+      source: '/assets/(.*)',
+      headers: toHeaders({ 'Cache-Control': 'public, max-age=31536000, immutable' }),
+    },
+    { source: '/(.*)', headers: toHeaders(SECURITY_HEADERS) },
+  ],
+}
+writeFileSync(join(DIST, 'vercel.json'), `${JSON.stringify(vercelConfig, null, 2)}\n`)
+
+log(`wrote vercel.json: /api/* -> ${API_ORIGIN || '(no API_ORIGIN: not proxied)'}`)
+// VERCEL is set in Vercel's own build environment.
+if (!API_ORIGIN && process.env.VERCEL) {
+  throw new Error('API_ORIGIN is not set: the deployed site would have no API (/api/* not proxied)')
 }
 
 // --- 1. Content routes from the API -------------------------------------------------------
