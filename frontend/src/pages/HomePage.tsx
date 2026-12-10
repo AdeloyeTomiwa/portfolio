@@ -12,9 +12,9 @@ import { HydrationBoundary } from '@/components/HydrationBoundary'
 import { Seo } from '@/components/Seo'
 import { absoluteUrl, SITE_URL } from '@/lib/site'
 
-const FALLBACK_TITLE = 'Oluwatomiwa Adeloye · Full Stack Software Engineer'
+const FALLBACK_TITLE = 'Oluwatomiwa Adeloye · Technical Lead & Full-Stack Software Engineer'
 const FALLBACK_DESCRIPTION =
-  'Full Stack Software Engineer in Lagos, Nigeria. I build fast, secure web apps with Python and React.'
+  'Technical Lead and full-stack software engineer in Lagos, Nigeria. I lead and ship secure fintech software for lending, payments and invoicing.'
 
 export default function HomePage() {
   const { data: profile } = useProfile()

@@ -9,14 +9,14 @@ from sqlalchemy.orm import Session
 from app.core.config import get_settings
 from app.main import create_app
 from app.models import Education, Experience, Project, Skill, Stat
-from app.seed import EDUCATION, PROJECTS, SKILLS, STATS
+from app.seed import EDUCATION, EXPERIENCE, PROJECTS, SKILLS, STATS
 
 API = "/api/v1"
 PUBLIC_ENDPOINTS = [
     "/profile",
     "/stats",
     "/projects",
-    "/projects/ek-hub-speakers",
+    "/projects/ek-hub-store",
     "/experience",
     "/skills",
     "/education",
@@ -36,7 +36,7 @@ def test_profile(client: TestClient, seeded: Session) -> None:
     assert res.status_code == 200
     body = res.json()
     assert body["name"] == "Adeloye Oreoluwa Oluwatomiwa"
-    assert body["title"] == "Full Stack Software Engineer"
+    assert body["title"] == "Technical Lead & Full-Stack Software Engineer"
     assert body["github_url"] == "https://github.com/AdeloyeTomiwa"
 
 
@@ -56,14 +56,14 @@ def test_stats_sorted_by_order(client: TestClient, seeded: Session) -> None:
 
 
 def test_stats_respect_custom_order_and_hide(client: TestClient, seeded: Session) -> None:
-    seeded.execute(update(Stat).where(Stat.label == "Projects shipped").values(order=-1))
+    seeded.execute(update(Stat).where(Stat.label == "Feature releases on time").values(order=-1))
     seeded.commit()
-    _hide(seeded, Stat, label="Faster response times")
+    _hide(seeded, Stat, label="Less downtime")
 
     labels = [s["label"] for s in client.get(f"{API}/stats").json()]
 
-    assert labels[0] == "Projects shipped"
-    assert "Faster response times" not in labels
+    assert labels[0] == "Feature releases on time"
+    assert "Less downtime" not in labels
     assert len(labels) == len(STATS) - 1
 
 
@@ -76,23 +76,23 @@ def test_projects_list_is_ordered_cards_without_body(client: TestClient, seeded:
     projects = res.json()
     assert [p["slug"] for p in projects] == [p["slug"] for p in PROJECTS]
     assert all("body" not in p for p in projects)
-    assert projects[0]["tech_stack"] == ["Python", "Flask"]
+    assert projects[0]["tech_stack"] == PROJECTS[0]["tech_stack"]
 
 
 def test_projects_list_hides_invisible(client: TestClient, seeded: Session) -> None:
-    _hide(seeded, Project, slug="resuglow")
+    _hide(seeded, Project, slug="veer")
     slugs = [p["slug"] for p in client.get(f"{API}/projects").json()]
-    assert "resuglow" not in slugs
+    assert "veer" not in slugs
     assert len(slugs) == len(PROJECTS) - 1
 
 
 def test_project_detail_includes_case_study(client: TestClient, seeded: Session) -> None:
-    res = client.get(f"{API}/projects/ek-hub-speakers")
+    res = client.get(f"{API}/projects/ek-hub-store")
     assert res.status_code == 200
     body = res.json()
-    assert body["title"] == "EK-Hub Speakers"
+    assert body["title"] == "EK-Hub Store"
     assert "## Results" in body["body"]
-    assert body["metrics"] == ["25% increase in customer engagement within the first month"]
+    assert body["metrics"] == ["25% increase in customer engagement in the first month"]
 
 
 def test_project_detail_unknown_slug_404(client: TestClient, seeded: Session) -> None:
@@ -102,7 +102,7 @@ def test_project_detail_unknown_slug_404(client: TestClient, seeded: Session) ->
 
 
 def test_project_detail_hidden_project_404(client: TestClient, seeded: Session) -> None:
-    _hide(seeded, Project, slug="resuglow")
+    _hide(seeded, Project, slug="veer")
     assert client.get(f"{API}/projects/resuglow").status_code == 404
 
 
@@ -113,7 +113,7 @@ def test_experience_newest_first(client: TestClient, seeded: Session) -> None:
     res = client.get(f"{API}/experience")
     assert res.status_code == 200
     jobs = res.json()
-    assert jobs[0]["company"] == "Crestbeam Nigeria Limited"
+    assert jobs[0]["company"] == "Cryptware Systems Limited"
     assert jobs[0]["end_date"] is None
     starts = [date.fromisoformat(j["start_date"]) for j in jobs]
     assert starts == sorted(starts, reverse=True)
@@ -126,7 +126,7 @@ def test_experience_ignores_order_field_for_date_sort(client: TestClient, seeded
     )
     seeded.commit()
     jobs = client.get(f"{API}/experience").json()
-    assert jobs[0]["company"] == "Crestbeam Nigeria Limited"
+    assert jobs[0]["company"] == "Cryptware Systems Limited"
     assert jobs[-1]["company"] == "Folbim High School"
 
 
@@ -134,7 +134,7 @@ def test_experience_hides_invisible(client: TestClient, seeded: Session) -> None
     _hide(seeded, Experience, company="Beaconade Network Limited")
     companies = [j["company"] for j in client.get(f"{API}/experience").json()]
     assert "Beaconade Network Limited" not in companies
-    assert len(companies) == 5
+    assert len(companies) == len(EXPERIENCE) - 1
 
 
 # --- Skills -----------------------------------------------------------------------------
@@ -199,8 +199,8 @@ def test_empty_database_returns_empty_lists(client: TestClient, db: Session) -> 
 
 
 def test_hidden_rows_still_exist_in_db(seeded: Session) -> None:
-    _hide(seeded, Project, slug="resuglow")
-    assert seeded.scalars(select(Project).where(Project.slug == "resuglow")).one()
+    _hide(seeded, Project, slug="veer")
+    assert seeded.scalars(select(Project).where(Project.slug == "veer")).one()
 
 
 @pytest.fixture

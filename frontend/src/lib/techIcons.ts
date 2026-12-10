@@ -5,13 +5,16 @@
  */
 import {
   type SimpleIcon,
+  siAppstore,
   siCss,
   siDjango,
   siDocker,
+  siElementor,
   siFastapi,
   siFlask,
   siGit,
   siGithub,
+  siGoogleplay,
   siHtml5,
   siJavascript,
   siJinja,
@@ -28,17 +31,22 @@ import {
   siTailwindcss,
   siTypescript,
   siVite,
+  siWoocommerce,
+  siWordpress,
 } from 'simple-icons'
 
 const ICONS: Record<string, SimpleIcon> = Object.fromEntries(
   [
+    siAppstore,
     siCss,
     siDjango,
     siDocker,
+    siElementor,
     siFastapi,
     siFlask,
     siGit,
     siGithub,
+    siGoogleplay,
     siHtml5,
     siJavascript,
     siJinja,
@@ -55,6 +63,8 @@ const ICONS: Record<string, SimpleIcon> = Object.fromEntries(
     siTailwindcss,
     siTypescript,
     siVite,
+    siWoocommerce,
+    siWordpress,
   ].map((icon) => [icon.slug, icon]),
 )
 
@@ -72,6 +82,9 @@ const ALIASES: Record<string, string> = {
   'rest apis': 'openapiinitiative',
   'rest api': 'openapiinitiative',
   'restful api': 'openapiinitiative',
+  'google play': 'googleplay',
+  'app store': 'appstore',
+  'apple app store': 'appstore',
 }
 
 /** Find an icon by Simple Icons slug or by display name ("REST APIs", "CSS3", "Node.js"). */

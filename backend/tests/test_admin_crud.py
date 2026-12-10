@@ -100,7 +100,7 @@ def test_duplicate_slug_is_409(
     client: TestClient, seeded: Session, auth_headers: dict[str, str]
 ) -> None:
     res = client.post(
-        f"{ADMIN}/projects", json={**NEW_PROJECT, "slug": "resuglow"}, headers=auth_headers
+        f"{ADMIN}/projects", json={**NEW_PROJECT, "slug": "veer"}, headers=auth_headers
     )
     assert res.status_code == 409
 
@@ -126,8 +126,8 @@ def test_update_rejects_null_for_required_field(
 def test_update_checks_dates_against_stored_values(
     client: TestClient, seeded: Session, auth_headers: dict[str, str]
 ) -> None:
-    project = seeded.scalars(select(Project).where(Project.slug == "resuglow")).one()
-    # Stored start_date is 2024-08-01; sending only an earlier end_date must fail.
+    project = seeded.scalars(select(Project).where(Project.slug == "ek-hub-store")).one()
+    # Stored start_date is 2024-09-01; sending only an earlier end_date must fail.
     res = client.put(
         f"{ADMIN}/projects/{project.id}", json={"end_date": "2020-01-01"}, headers=auth_headers
     )
@@ -161,7 +161,7 @@ def test_reorder_sets_order_from_position(
     assert [s["id"] for s in res.json()] == new_ids
     assert [s["order"] for s in res.json()] == list(range(len(ids)))
     public_labels = [s["label"] for s in client.get(f"{PUBLIC}/stats").json()]
-    assert public_labels[0] == "Projects shipped"
+    assert public_labels[0] == "Feature releases on time"
 
 
 @pytest.mark.parametrize(

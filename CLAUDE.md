@@ -1,9 +1,9 @@
 # CLAUDE.md
 
-Personal portfolio for **Adeloye Oreoluwa Oluwatomiwa**, Full Stack Software Engineer (Lagos).
-Spec: `docs/PRD.md`. Content source: `docs/CV.pdf` (CV wins over the PRD on facts, e.g. Crestbeam
-Mobile Developer Aug 2025–present; AtGlobal ended Jul 2025). Layout modelled on mrbayo.dev, but
-accent is deep teal `#0F766E` (never maroon).
+Portfolio for **Adeloye Oreoluwa Oluwatomiwa**, Technical Lead & Full-Stack Engineer (Lagos).
+Spec: `docs/PRD.md`. Content source: the latest CV, mirrored in `backend/app/seed.py` (CV wins over
+the PRD: Cryptware Tech Lead Jun 2026–present; Crestbeam ended May 2026). Layout modelled on
+mrbayo.dev, but accent is deep teal `#0F766E` (never maroon). App screenshots: frontend/public/work.
 
 ## Stack
 - **frontend/**: React 19, Vite, TypeScript 5.9 (strict), Tailwind CSS v4, React Router, TanStack
@@ -61,7 +61,7 @@ cd backend
 python -m venv .venv; .\.venv\Scripts\Activate.ps1
 pip install -e ".[dev]"; copy .env.example .env
 alembic upgrade head
-python -m app.seed        # or `portfolio-seed` / `make seed`; idempotent, --update overwrites
+python -m app.seed        # idempotent; --update overwrites, --prune hides rows not in seed
 python -m app.create_admin  # owner login from ADMIN_EMAIL / ADMIN_PASSWORD
 uvicorn app.main:app --reload
 ```

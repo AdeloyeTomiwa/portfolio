@@ -32,7 +32,7 @@ def test_seed_fills_every_table(db: Session) -> None:
         "skills": sum(len(v) for v in SKILLS.values()),
         "education": len(EDUCATION),
     }
-    assert result.created["projects"] == 4
+    assert result.created["projects"] == len(PROJECTS)
     assert result.updated == {}
 
 
@@ -49,7 +49,7 @@ def test_seed_is_idempotent(db: Session) -> None:
 
 def test_seed_keeps_admin_edits_unless_update(db: Session) -> None:
     seed(db)
-    stat = db.scalars(select(Stat).where(Stat.label == "Projects shipped")).one()
+    stat = db.scalars(select(Stat).where(Stat.label == "Feature releases on time")).one()
     stat.value = 7
     db.commit()
 
@@ -59,7 +59,7 @@ def test_seed_keeps_admin_edits_unless_update(db: Session) -> None:
 
     result = seed(db, update=True)
     db.refresh(stat)
-    assert stat.value == 4
+    assert stat.value == 90
     assert result.updated["stats"] == len(STATS)
 
 
@@ -68,20 +68,20 @@ def test_seeded_content_matches_cv(db: Session) -> None:
 
     profile = db.scalars(select(Profile)).one()
     assert profile.email == "adeloyeoluwatomiwa@gmail.com"
-    assert profile.title == "Full Stack Software Engineer"
+    assert profile.title == "Technical Lead & Full-Stack Software Engineer"
 
     stats = {s.label: (s.value, s.suffix) for s in db.scalars(select(Stat))}
-    assert stats["Projects shipped"] == (4, "")
-    assert {v for v, _ in stats.values()} == {25, 30, 50, 4}
+    assert stats["Hi Credit downloads on Google Play"] == (1, "M+")
+    assert {v for v, _ in stats.values()} == {1, 40, 35, 90}
 
     jobs = db.scalars(select(Experience).order_by(Experience.order)).all()
-    assert jobs[0].company == "Crestbeam Nigeria Limited"
+    assert jobs[0].company == "Cryptware Systems Limited"
     assert jobs[0].end_date is None
     tech = {j.company for j in jobs if j.is_tech}
     assert {"AtGlobal Marketing Limited", "Folbim High School"} <= tech
 
     slugs = {p.slug for p in db.scalars(select(Project))}
-    assert slugs == {"ek-hub-speakers", "resuglow", "healthcare-and-co", "portfolio"}
+    assert slugs == {"hi-credit", "veer", "sl-gym-fit", "ek-hub-store", "portfolio"}
     for p in db.scalars(select(Project)):
         for heading in ("## Problem", "## My role", "## Stack", "## What I built", "## Results"):
             assert heading in p.body, f"{p.slug} body is missing {heading}"
@@ -109,4 +109,37 @@ def test_read_schemas_load_from_orm(db: Session) -> None:
 def test_main_runs_against_configured_database(db: Session) -> None:
     seed_module.main([])
     seed_module.main(["--update"])
-    assert _counts(db)["projects"] == 4
+    assert _counts(db)["projects"] == len(PROJECTS)
+
+
+def test_prune_hides_rows_no_longer_in_seed(db: Session) -> None:
+    seed(db)
+    old = Project(slug="old-project", title="Old", summary="Dropped from the CV")
+    db.add(old)
+    db.add(Stat(label="Old stat", value=1))
+    db.commit()
+
+    kept = seed(db)
+    assert kept.hidden == {}
+    db.refresh(old)
+    assert old.visible is True
+
+    result = seed(db, update=True, prune=True)
+
+    db.refresh(old)
+    assert old.visible is False
+    assert result.hidden == {"projects": 1, "stats": 1}
+    visible = db.scalars(select(Project).where(Project.visible.is_(True))).all()
+    assert {p.slug for p in visible} == {p["slug"] for p in PROJECTS}
+
+
+def test_main_prune_flag(db: Session) -> None:
+    seed(db)
+    db.add(Skill(name="Old skill", category="Soft skills"))
+    db.commit()
+
+    seed_module.main(["--prune"])
+
+    skill = db.scalars(select(Skill).where(Skill.name == "Old skill")).one()
+    db.refresh(skill)
+    assert skill.visible is False

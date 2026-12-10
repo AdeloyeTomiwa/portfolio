@@ -3,9 +3,11 @@
 Idempotent: every row is matched on a natural key (slug, label, company + role, ...).
 By default existing rows are left alone, so edits made in the admin panel survive a re-run.
 Pass --update to overwrite existing rows with the values below.
+Pass --prune to hide (not delete) rows that are no longer in the seed, e.g. a project
+dropped from the CV. Hidden rows stay editable in the admin panel.
 
 Run from backend/:  python -m app.seed           (or: make seed)
-                    python -m app.seed --update
+                    python -m app.seed --update --prune
 """
 
 import argparse
@@ -22,7 +24,7 @@ from sqlalchemy.orm import Session
 from app.core.config import BACKEND_DIR, get_settings
 from app.core.database import SessionLocal
 from app.models import Education, EducationKind, Experience, Profile, Project, Skill, Stat
-from app.models.base import Base
+from app.models.base import Base, OrderedMixin
 from app.services.errors import ServiceError
 from app.services.storage import FileStorage, get_storage
 from app.services.uploads import set_profile_cv, store_upload
@@ -36,15 +38,18 @@ DEFAULT_CV_PATH = BACKEND_DIR.parent / "docs" / "CV.pdf"
 
 PROFILE: dict[str, Any] = {
     "name": "Adeloye Oreoluwa Oluwatomiwa",
-    "title": "Full Stack Software Engineer",
-    "headline": "I build fast, secure web apps with Python and React.",
+    "title": "Technical Lead & Full-Stack Software Engineer",
+    "headline": "I lead and ship secure fintech software for lending, payments and invoicing.",
     "about": (
-        "I'm a full stack engineer with a backend focus: I make web applications more scalable, "
-        "faster and easier to build on, with clean APIs at the core. "
-        "I led a project team to a 25% rise in user engagement, and my database optimisations "
-        "cut response times by 30%. "
-        "My ISO 27001 and ISO 9001 background gives me a security and quality edge: I helped "
-        "implement security protocols that raised compliance by 50%."
+        "I'm a Technical Lead and full-stack engineer who builds and ships regulated fintech "
+        "products: e-invoicing infrastructure, digital-lending mobile apps and e-commerce "
+        "platforms. At Cryptware Systems I lead software engineering for the e-invoicing "
+        "platform, owning the architecture, roadmap delivery, database design, code review "
+        "standards and releases, and I mentor junior developers. "
+        "I shipped the Hi Credit lending app (1M+ Google Play downloads), and my production work "
+        "raised loan repayment success by 40% and cut downtime by 35%. "
+        "My ISO 27001 and ISO 9001 background means the financial software I build is ready for "
+        "security and audit checks."
     ),
     "location": "Lagos, Nigeria",
     "email": "adeloyeoluwatomiwa@gmail.com",
@@ -54,97 +59,128 @@ PROFILE: dict[str, Any] = {
 }
 
 STATS: list[dict[str, Any]] = [
-    {"label": "Increase in user engagement", "value": 25, "suffix": "%"},
-    {"label": "Faster response times", "value": 30, "suffix": "%"},
-    {"label": "Increase in security compliance", "value": 50, "suffix": "%"},
-    {"label": "Projects shipped", "value": 4, "suffix": ""},
+    {"label": "Hi Credit downloads on Google Play", "value": 1, "suffix": "M+"},
+    {"label": "Higher loan repayment success", "value": 40, "suffix": "%"},
+    {"label": "Less downtime", "value": 35, "suffix": "%"},
+    {"label": "Feature releases on time", "value": 90, "suffix": "%"},
 ]
+
+HI_CREDIT_BODY = """\
+## Problem
+
+Nigerian borrowers needed fast, collateral-free loans from their phones: N3,000 to N200,000 over
+90 to 360 days, with identity checks and repayments that work for a regulated lender.
+
+## My role
+
+Mobile Developer at Crestbeam Nigeria Limited. I deployed and managed the app on Google Play and
+coordinated offshore developers and third-party providers to deliver the core lending features.
+
+## Stack
+
+Android app with fintech integrations: BVN identity verification and Paystack payments.
+
+## What I built
+
+- Phone-number onboarding and BVN-based identity verification and login.
+- Loan application, approval and repayment workflows.
+- Paystack repayments.
+- Google Play releases that met store policy for lending apps.
+
+## Results
+
+- 1M+ downloads, rated 4.3 from about 153K reviews.
+- Loan repayment success rates up 40%.
+- 90% of feature releases on time; downtime cut by 35%.
+"""
+
+VEER_BODY = """\
+## Problem
+
+Riders want fares they can trust and drivers want to keep what they earn. Veer is a ride-hailing
+platform (pre-launch) built around both.
+
+## My role
+
+Product design, front-end and UX for the rider and driver web platform.
+
+## Stack
+
+Responsive, accessible web front end with spam-protected forms.
+
+## What I built
+
+- The rider flow: pickup and destination entry, ride-now or scheduled trips, vehicle options,
+  and an upfront "Fair Price Promise" fare that stays fixed once the rider confirms.
+- The driver side: a pass model where drivers keep 100% of fares, Normal, Silver and Gold tiers
+  unlocked by completed trips, and a driver workspace with online/offline status, trip
+  requests and earnings.
+- Prototypes of safety and rewards features: verification, route-deviation alerts, SOS, trip
+  sharing and referrals, with a privacy-first booking preview.
+
+## Results
+
+Pre-launch: the public site at veerride.com is taking early sign-ups.
+"""
+
+SL_GYM_BODY = """\
+## Problem
+
+A Nigerian fitness brand selling flexible memberships, group classes and personal training needed
+one place for customers to buy plans and book sessions, and for staff to run the gym.
+
+## My role
+
+Full-stack developer.
+
+## Stack
+
+Python and Flask, with MySQL/PostgreSQL.
+
+## What I built
+
+- Membership plan purchases with online payment.
+- Class and session booking against live schedules.
+- User accounts with a personal dashboard.
+- An admin panel for members, plans, classes and schedules, so staff run day-to-day operations
+  without a developer.
+
+## Results
+
+Staff manage members, plans and schedules themselves, without developer help.
+"""
 
 EK_HUB_BODY = """\
 ## Problem
 
-EK-Hub Speakers needed an online store for its range of subwoofers, sound bars, bass speakers,
-smart speakers and bookshelf speakers: somewhere customers could browse, check out and pay
-securely.
+EK-Hub sells audio gear, laptops, phones and home appliances across Nigeria and needed an online
+store customers could browse, order from and pay through securely.
 
 ## My role
 
-Full Stack Web Developer at AtGlobal Marketing Limited. I architected and developed the platform
-and stayed on to maintain it.
+Full-Stack Web Developer at AtGlobal Marketing Limited. I architected and built the store.
 
 ## Stack
 
-Python and Flask on the backend.
+A custom Python/Flask back end for the first version, then WordPress and WooCommerce.
 
 ## What I built
 
-- A scalable, secure backend in Python and Flask.
-- A seamless checkout flow with secure payment integration.
-- User-friendly navigation across the product catalogue to improve conversion.
-- Ongoing maintenance: regular updates, system improvements and security enhancements to
-  support continued growth and performance.
+- The first version on a custom Python/Flask back end with secure checkout and payment
+  integration.
+- A move to WordPress/WooCommerce so the business team could manage products themselves.
+- Catalogue, cart, checkout, customer accounts, WhatsApp ordering and seasonal sales campaigns.
 
 ## Results
 
-- 25% increase in customer engagement within the first month.
-"""
-
-RESUGLOW_BODY = """\
-## Problem
-
-ResuGlow needed a set of feature enhancements designed and delivered by a small team, on a
-fixed schedule and budget.
-
-## My role
-
-Team lead for a team of 5 developers. I managed project timelines and tasks and led the design
-and implementation of the new features.
-
-## Stack
-
-<!-- TODO: add the ResuGlow stack (not listed on the CV). -->
-
-## What I built
-
-- Led the design and implementation of feature enhancements with a team of 5 developers.
-- Planned and tracked timelines and tasks through delivery.
-
-## Results
-
-- 25% increase in user engagement.
-- Delivered on schedule and under budget.
-"""
-
-HEALTHCARE_BODY = """\
-## Problem
-
-Build a fitness web application with a server-rendered Python backend and a relational
-database.
-
-## My role
-
-Developer.
-
-## Stack
-
-Python (Flask), Jinja, MySQL, HTML, CSS and JavaScript.
-
-## What I built
-
-- A Flask application rendering pages with Jinja templates.
-- A MySQL database behind the app.
-- The frontend in HTML, CSS and JavaScript.
-
-## Results
-
-<!-- TODO: add results or a live link if available. -->
+- 25% increase in customer engagement in the first month.
 """
 
 PORTFOLIO_BODY = """\
 ## Problem
 
-My CV was a PDF and my work lived across GitHub and LinkedIn. Nothing tied my backend
-experience and measurable results together in one place a recruiter can browse in two minutes.
+My CV was a PDF and my work lived across GitHub, app stores and live sites. Nothing tied it all
+together in one place a recruiter can browse in two minutes.
 
 ## My role
 
@@ -153,62 +189,95 @@ Sole developer: product spec, backend, frontend, deployment.
 ## Stack
 
 React, TypeScript, Vite and Tailwind CSS on the frontend; Python, FastAPI, SQLAlchemy, Alembic
-and PostgreSQL on the backend.
+and PostgreSQL on the backend. Hosted on Netlify (site and admin) and Render, with Neon Postgres.
 
 ## What I built
 
 - A FastAPI service that serves all site content over a versioned REST API.
-- A React single-page site that loads every section from that API.
+- A React single-page site that loads every section from that API, pre-rendered for SEO.
 - An admin panel to edit projects, experience and skills without code changes.
 - A contact form with spam protection and email alerts.
 
 ## Results
 
-In progress.
+Live at adeloyetomiwa.netlify.app.
 """
 
 PROJECTS: list[dict[str, Any]] = [
     {
-        "slug": "ek-hub-speakers",
-        "title": "EK-Hub Speakers",
+        "slug": "hi-credit",
+        "title": "Hi Credit",
         "summary": (
-            "E-commerce store for subwoofers, sound bars and smart speakers, with secure "
-            "checkout and payments, built on Python and Flask."
+            "Digital lending app for Nigerian borrowers with BVN verification, loan workflows "
+            "and Paystack repayments. 1M+ Google Play downloads, rated 4.3."
+        ),
+        "body": HI_CREDIT_BODY,
+        "role": "Mobile Developer, Crestbeam Nigeria Limited",
+        "tech_stack": ["Android", "Google Play", "BVN verification", "Paystack"],
+        "live_url": "https://play.google.com/store/apps/details?id=com.may.android.hicredit",
+        "repo_url": None,
+        "images": ["/work/hi-credit.webp"],
+        "metrics": [
+            "1M+ downloads, rated 4.3 from about 153K reviews",
+            "Loan repayment success up 40%",
+        ],
+        "featured": True,
+        "start_date": date(2025, 8, 1),
+        "end_date": date(2026, 5, 31),
+    },
+    {
+        "slug": "veer",
+        "title": "Veer",
+        "summary": (
+            "Ride-hailing platform (pre-launch) with fixed upfront fares for riders and a pass "
+            "model where drivers keep 100% of fares."
+        ),
+        "body": VEER_BODY,
+        "role": "Product design, front-end, UX",
+        "tech_stack": ["HTML5", "CSS3", "JavaScript"],
+        "live_url": "https://veerride.com",
+        "repo_url": None,
+        "images": ["/work/veer.webp"],
+        "metrics": [],
+        "featured": True,
+        "start_date": None,
+        "end_date": None,
+    },
+    {
+        "slug": "sl-gym-fit",
+        "title": "SL Gym/FIT",
+        "summary": (
+            "Gym membership and class booking platform with online payments, live schedules, "
+            "member dashboards and a staff admin panel."
+        ),
+        "body": SL_GYM_BODY,
+        "role": "Full-stack developer",
+        "tech_stack": ["Python", "Flask", "MySQL", "PostgreSQL"],
+        "live_url": "https://slgymfit.alwaysdata.net",
+        "repo_url": None,
+        "images": [],
+        "metrics": [],
+        "featured": True,
+        "start_date": None,
+        "end_date": None,
+    },
+    {
+        "slug": "ek-hub-store",
+        "title": "EK-Hub Store",
+        "summary": (
+            "Gadgets and home appliances store: built on Python/Flask with secure checkout, then "
+            "moved to WordPress/WooCommerce so the team runs it themselves."
         ),
         "body": EK_HUB_BODY,
-        "role": "Full Stack Web Developer, AtGlobal Marketing Limited",
-        "tech_stack": ["Python", "Flask"],
-        "metrics": ["25% increase in customer engagement within the first month"],
+        "role": "Full-Stack Web Developer, AtGlobal Marketing Limited",
+        "tech_stack": ["Python", "Flask", "WordPress", "WooCommerce"],
+        "live_url": "https://ekhubstore.com",
+        "repo_url": None,
+        "images": ["/work/ek-hub.webp"],
+        "metrics": ["25% increase in customer engagement in the first month"],
         "featured": True,
         "start_date": date(2024, 9, 1),
         "end_date": date(2025, 7, 31),
-    },
-    {
-        "slug": "resuglow",
-        "title": "ResuGlow",
-        "summary": (
-            "Led a team of 5 developers shipping feature enhancements that lifted user "
-            "engagement by 25%, on schedule and under budget."
-        ),
-        "body": RESUGLOW_BODY,
-        "role": "Team lead (5 developers)",
-        "tech_stack": [],
-        "metrics": ["25% increase in user engagement", "Delivered on schedule and under budget"],
-        "featured": True,
-        "start_date": date(2024, 8, 1),
-        "end_date": date(2024, 9, 30),
-    },
-    {
-        "slug": "healthcare-and-co",
-        "title": "Healthcare & Co",
-        "summary": "Fitness web application built with Flask, Jinja and MySQL.",
-        "body": HEALTHCARE_BODY,
-        "role": "Developer",
-        "tech_stack": ["Python", "Flask", "Jinja", "MySQL", "HTML", "CSS", "JavaScript"],
-        "metrics": [],
-        "featured": False,
-        "start_date": date(2024, 2, 1),
-        "end_date": date(2024, 5, 31),
     },
     {
         "slug": "portfolio",
@@ -227,8 +296,11 @@ PROJECTS: list[dict[str, Any]] = [
             "SQLAlchemy",
             "PostgreSQL",
         ],
+        "live_url": "https://adeloyetomiwa.netlify.app",
+        "repo_url": "https://github.com/AdeloyeTomiwa/portfolio",
+        "images": ["/work/portfolio.webp"],
         "metrics": [],
-        "featured": True,
+        "featured": False,
         "start_date": date(2026, 11, 1),
         "end_date": None,
     },
@@ -237,39 +309,65 @@ PROJECTS: list[dict[str, Any]] = [
 # Newest first. Tech roles carry the detail; non-tech roles are kept short (PRD).
 EXPERIENCE: list[dict[str, Any]] = [
     {
-        "company": "Crestbeam Nigeria Limited",
-        "role": "Mobile Developer",
-        "start_date": date(2025, 8, 1),
+        "company": "Cryptware Systems Limited",
+        "role": "Technical Lead, Software Engineering",
+        "start_date": date(2026, 6, 1),
         "end_date": None,
         "is_tech": True,
         "bullets": [
-            "Deployed and managed multiple fintech mobile apps on the Google Play Store and Apple "
-            "App Store with 100% store-policy compliance, giving 1,000+ users access to loan "
-            "services.",
-            "Coordinated offshore developers and third-party providers to deliver loan workflows, "
-            "BVN login and Paystack integration, improving repayment success rates by 40%.",
-            "Translated product requirements into development tasks, reducing implementation "
-            "delays and achieving 90% on-time feature releases.",
-            "Researched the digital lending market and drove the rollout of 2 new features that "
-            "improved customer experience and app adoption.",
+            "Lead end-to-end product delivery for the company's NRS-licensed e-invoicing platform "
+            "and full-stack applications, reporting to the Executive Director, IT and the CEO.",
+            "Own the application architecture across front end and back end and set the "
+            "technical direction for the product suite.",
+            "Run e-invoicing feature delivery and roadmap execution, turning regulatory and "
+            "client requirements into scheduled, shippable releases.",
+            "Design and optimise database schemas and enforce application-layer security for "
+            "financial and tax-sensitive data.",
+            "Set the team's engineering standards and code review process, and mentor junior "
+            "developers.",
+            "Own product-side QA, debugging and release management, so every release is tested "
+            "before it reaches clients.",
+            "Design and build the platform's APIs, co-lead production incident triage and run "
+            "security reviews on new features.",
+            "Represent engineering in client technical meetings and guide cross-functional "
+            "decisions on the hardware and software behind the products.",
+        ],
+    },
+    {
+        "company": "Crestbeam Nigeria Limited",
+        "role": "Mobile Developer",
+        "start_date": date(2025, 8, 1),
+        "end_date": date(2026, 5, 31),
+        "is_tech": True,
+        "bullets": [
+            "Deployed and managed several fintech lending apps on Google Play and the Apple App "
+            "Store with full store-policy compliance, including Hi Credit (1M+ downloads, rated "
+            "4.3 from about 153K reviews).",
+            "Coordinated offshore developers and third-party providers to deliver loan "
+            "workflows, BVN-based login and Paystack integration, raising repayment success "
+            "rates by 40%.",
+            "Turned product requirements into development tasks, cutting implementation delays "
+            "and keeping 90% of feature releases on time.",
+            "Researched competitors in Nigerian digital lending and drove the launch of 2 new "
+            "features that improved customer experience and app adoption.",
             "Resolved critical deployment and integration issues across mobile and web, reducing "
             "downtime by 35%.",
         ],
     },
     {
         "company": "AtGlobal Marketing Limited",
-        "role": "Full Stack Web Developer & Business Development Officer",
+        "role": "Full-Stack Web Developer",
         "start_date": date(2024, 9, 1),
         "end_date": date(2025, 7, 31),
         "is_tech": True,
         "bullets": [
-            "Architected and developed a full-featured e-commerce platform for EK-Hub Speakers, "
-            "driving a 25% increase in customer engagement within the first month.",
-            "Built a scalable, secure Python and Flask backend with seamless checkout, secure "
-            "payment integration and user-friendly navigation to improve conversion.",
-            "Maintained the site with regular updates, system improvements and security "
-            "enhancements.",
-            "Developed sales strategies targeting untapped markets, increasing revenue.",
+            "Architected and built the EK-Hub online store (ekhubstore.com), increasing customer "
+            "engagement by 25% in its first month.",
+            "Built the first version on a custom Python/Flask back end with secure checkout and "
+            "payment integration, then moved the store to WordPress/WooCommerce so the business "
+            "team could manage products themselves.",
+            "Developed sales strategies for new markets and managed client relationships, "
+            "increasing revenue.",
         ],
     },
     {
@@ -279,10 +377,7 @@ EXPERIENCE: list[dict[str, Any]] = [
         "end_date": date(2024, 1, 31),
         "is_tech": False,
         "bullets": [
-            "Created and maintained information security policies and procedures aligned with "
-            "ISO 27001.",
-            "Developed and implemented corrective action plans for non-compliance issues.",
-            "Investigated premises and records to confirm compliance with licensing requirements.",
+            "Wrote ISO 27001-aligned security policies and ran compliance corrective actions.",
         ],
     },
     {
@@ -292,10 +387,7 @@ EXPERIENCE: list[dict[str, Any]] = [
         "end_date": date(2023, 7, 31),
         "is_tech": False,
         "bullets": [
-            "Performed complex mechanical alignments and equipment calibration to quality "
-            "standards.",
-            "Diagnosed and troubleshot reported equipment issues.",
-            "Mentored junior technicians in maintenance, repair and reporting.",
+            "Diagnosed equipment, wrote maintenance procedures and mentored technicians.",
         ],
     },
     {
@@ -305,10 +397,7 @@ EXPERIENCE: list[dict[str, Any]] = [
         "end_date": date(2023, 3, 31),
         "is_tech": False,
         "bullets": [
-            "Planned and executed ISO engagements under the direction of management.",
-            "Developed policies, procedures, controls, disaster recovery plans and technical "
-            "documentation for applications, systems and infrastructure.",
-            "Reported audit findings to management within defined timelines.",
+            "Ran ISO audits and wrote disaster recovery plans and technical documentation.",
         ],
     },
     {
@@ -318,9 +407,7 @@ EXPERIENCE: list[dict[str, Any]] = [
         "end_date": date(2021, 12, 31),
         "is_tech": True,
         "bullets": [
-            "Planned and taught an up-to-date technology curriculum to 25 students.",
-            "Ran a computer lab of 25 machines, troubleshooting hardware and software issues.",
-            "Trained students in word-processing, spreadsheet and database programs.",
+            "Taught 25 students and managed the computer lab.",
         ],
     },
 ]
@@ -328,31 +415,55 @@ EXPERIENCE: list[dict[str, Any]] = [
 # category -> [(name, simple-icons slug or None)], in display order (PRD grouping).
 SKILLS: dict[str, list[tuple[str, str | None]]] = {
     "Languages": [("Python", "python"), ("JavaScript", "javascript")],
-    "Frontend": [("React", "react"), ("HTML5", "html5"), ("CSS3", "css"), ("jQuery", "jquery")],
+    "Frontend": [
+        ("React", "react"),
+        ("HTML5", "html5"),
+        ("CSS3", "css"),
+        ("jQuery", "jquery"),
+        ("Jinja", "jinja"),
+    ],
     "Backend": [("Flask", "flask"), ("FastAPI", "fastapi"), ("REST APIs", "openapiinitiative")],
-    "Databases": [("MySQL", "mysql"), ("PostgreSQL", "postgresql"), ("SQLite", "sqlite")],
+    "Databases": [("PostgreSQL", "postgresql"), ("MySQL", "mysql"), ("SQLite", "sqlite")],
+    "CMS and e-commerce": [
+        ("WordPress", "wordpress"),
+        ("WooCommerce", "woocommerce"),
+        ("Elementor", "elementor"),
+    ],
+    "Mobile and fintech": [
+        ("Google Play", "googleplay"),
+        ("Apple App Store", "appstore"),
+        ("Paystack", None),
+        ("BVN authentication", None),
+        ("E-invoicing", None),
+    ],
+    "Technical leadership": [
+        ("Architecture", None),
+        ("Code review", None),
+        ("Mentoring", None),
+        ("Release management", None),
+        ("Incident triage", None),
+    ],
     "Tools and methods": [("Git", "git"), ("Agile Scrum", None), ("Kanban", None)],
-    "Soft skills": [
-        ("Leadership", None),
-        ("Communication", None),
-        ("Project management", None),
-        ("Strategic planning", None),
+    "Security and compliance": [
+        ("ISO 27001", None),
+        ("ISO 9001 QMS", None),
+        ("NDPR-aware data handling", None),
     ],
 }
 
 EDUCATION: list[dict[str, Any]] = [
     {
         "institution": "Moat Academy for Developers",
-        "qualification": "Graduate Certificate in Web Application Development",
+        "qualification": "Graduate Certificate in Web Application Development (Distinction)",
         "kind": EducationKind.CERTIFICATE,
-        "start_date": date(2024, 2, 1),
+        "start_date": None,
         "end_date": date(2024, 5, 31),
     },
     {
-        "institution": "Ecole Supérieure des Technologies et de Gestion, Benin Republic",
-        "qualification": "Bachelor in Computer System and Software",
+        "institution": "École Supérieure des Technologies et de Gestion University, Benin",
+        "qualification": "Bachelor's Degree, Computer Systems & Software (Second Class Upper)",
         "kind": EducationKind.DEGREE,
-        "start_date": date(2018, 9, 1),
+        "start_date": None,
         "end_date": date(2022, 1, 31),
     },
     {
@@ -364,7 +475,7 @@ EDUCATION: list[dict[str, Any]] = [
     },
     {
         "institution": "National Youth Service Corps",
-        "qualification": "NYSC Discharge Certificate",
+        "qualification": "NYSC Certificate of National Service",
         "kind": EducationKind.CERTIFICATE,
         "start_date": None,
         "end_date": date(2023, 3, 31),
@@ -376,6 +487,7 @@ EDUCATION: list[dict[str, Any]] = [
 class SeedResult:
     created: dict[str, int] = field(default_factory=dict)
     updated: dict[str, int] = field(default_factory=dict)
+    hidden: dict[str, int] = field(default_factory=dict)
 
     def count(self, bucket: dict[str, int], table: str) -> None:
         bucket[table] = bucket.get(table, 0) + 1
@@ -405,8 +517,26 @@ def _upsert[M: Base](
     return row
 
 
-def seed(db: Session, *, update: bool = False) -> SeedResult:
+def _hide_others[M: OrderedMixin](
+    db: Session, model: type[M], keep: list[M], result: SeedResult
+) -> None:
+    """Hide visible rows of `model` that are not in `keep`."""
+    kept = {id(row) for row in keep}
+    for row in db.scalars(select(model).where(model.visible.is_(True))):
+        if id(row) not in kept:
+            row.visible = False
+            result.count(result.hidden, model.__tablename__)
+
+
+def seed(db: Session, *, update: bool = False, prune: bool = False) -> SeedResult:
     result = SeedResult()
+    kept: dict[type[OrderedMixin], list[Any]] = {
+        Stat: [],
+        Project: [],
+        Experience: [],
+        Skill: [],
+        Education: [],
+    }
 
     # Profile is a single row: match the first one, whatever its name.
     profile = db.scalars(select(Profile).order_by(Profile.id)).first()
@@ -419,27 +549,45 @@ def seed(db: Session, *, update: bool = False) -> SeedResult:
         result.count(result.updated, Profile.__tablename__)
 
     for i, stat in enumerate(STATS):
-        _upsert(db, Stat, ["label"], {**stat, "order": i}, update=update, result=result)
+        row = _upsert(db, Stat, ["label"], {**stat, "order": i}, update=update, result=result)
+        kept[Stat].append(row)
 
     for i, project in enumerate(PROJECTS):
-        _upsert(db, Project, ["slug"], {**project, "order": i}, update=update, result=result)
+        values = {**project, "order": i}
+        kept[Project].append(_upsert(db, Project, ["slug"], values, update=update, result=result))
 
     for i, job in enumerate(EXPERIENCE):
         values = {**job, "order": i}
-        _upsert(db, Experience, ["company", "role"], values, update=update, result=result)
+        kept[Experience].append(
+            _upsert(db, Experience, ["company", "role"], values, update=update, result=result)
+        )
 
     order = 0
     for category, skills in SKILLS.items():
         for name, icon in skills:
             values = {"name": name, "category": category, "icon_slug": icon, "order": order}
-            _upsert(db, Skill, ["category", "name"], values, update=update, result=result)
+            kept[Skill].append(
+                _upsert(db, Skill, ["category", "name"], values, update=update, result=result)
+            )
             order += 1
 
     for i, edu in enumerate(EDUCATION):
         values = {**edu, "order": i}
-        _upsert(
-            db, Education, ["institution", "qualification"], values, update=update, result=result
+        kept[Education].append(
+            _upsert(
+                db,
+                Education,
+                ["institution", "qualification"],
+                values,
+                update=update,
+                result=result,
+            )
         )
+
+    if prune:
+        db.flush()
+        for model, rows in kept.items():
+            _hide_others(db, model, rows, result)
 
     db.commit()
     return result
@@ -474,20 +622,24 @@ def main(argv: Sequence[str] | None = None) -> None:
         "--update", action="store_true", help="overwrite existing rows with seed values"
     )
     parser.add_argument(
+        "--prune", action="store_true", help="hide rows that are no longer in the seed"
+    )
+    parser.add_argument(
         "--cv", type=Path, default=DEFAULT_CV_PATH, help=f"CV PDF (default: {DEFAULT_CV_PATH})"
     )
     args = parser.parse_args(argv)
 
     logging.basicConfig(level=logging.INFO, format="%(message)s")
     with SessionLocal() as db:
-        result = seed(db, update=args.update)
+        result = seed(db, update=args.update, prune=args.prune)
         cv_url = seed_cv(db, args.cv)
     if cv_url:
         logger.info("CV uploaded: %s", cv_url)
 
     created = ", ".join(f"{t}={n}" for t, n in result.created.items()) or "nothing"
     updated = ", ".join(f"{t}={n}" for t, n in result.updated.items()) or "nothing"
-    logger.info("Seed complete. Created: %s. Updated: %s.", created, updated)
+    hidden = ", ".join(f"{t}={n}" for t, n in result.hidden.items()) or "nothing"
+    logger.info("Seed complete. Created: %s. Updated: %s. Hidden: %s.", created, updated, hidden)
 
 
 if __name__ == "__main__":
