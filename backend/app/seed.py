@@ -135,7 +135,7 @@ Full-stack developer.
 
 ## Stack
 
-Python and Flask, with MySQL/PostgreSQL.
+Python and Flask with MySQL/PostgreSQL, and a React front end. Hosted on PythonAnywhere.
 
 ## What I built
 
@@ -150,60 +150,108 @@ Python and Flask, with MySQL/PostgreSQL.
 Staff manage members, plans and schedules themselves, without developer help.
 """
 
-EK_HUB_BODY = """\
+CRYPTWARE_BODY = """\
 ## Problem
 
-EK-Hub sells audio gear, laptops, phones and home appliances across Nigeria and needed an online
-store customers could browse, order from and pay through securely.
+Cryptware Systems is an NRS-licensed Systems Integrator and Access Point Provider for Nigeria's
+e-invoicing regime. It needed an official website that explains its e-invoicing API and security
+services to banks, government bodies and enterprises, shows credentials buyers can verify, and
+turns visits into demo requests.
 
 ## My role
 
-Full-Stack Web Developer at AtGlobal Marketing Limited. I architected and built the store.
+Technical Lead, Software Engineering at Cryptware Systems Limited. I lead engineering for the
+company's e-invoicing platform and its web presence.
 
 ## Stack
 
-A custom Python/Flask back end for the first version, then WordPress and WooCommerce.
+React and Vite, with Zoho SalesIQ live chat.
 
 ## What I built
 
-- The first version on a custom Python/Flask back end with secure checkout and payment
-  integration.
-- A move to WordPress/WooCommerce so the business team could manage products themselves.
-- Catalogue, cart, checkout, customer accounts, WhatsApp ordering and seasonal sales campaigns.
+- Pages for the NRS-compliant e-invoicing offering, security services, blog, events and contact.
+- A credentials section linking to the NRS Service Provider Directory and certificates, so
+  claims can be checked independently.
+- An interactive invoice preview and download links for the e-Invoicely mobile app.
+- "Request Demo" and contact flows with live chat for sales enquiries.
 
 ## Results
 
-- 25% increase in customer engagement in the first month.
+Live at cryptwaresystems.com.
 """
 
-PORTFOLIO_BODY = """\
+GRF_DALLEY_BODY = """\
 ## Problem
 
-My CV was a PDF and my work lived across GitHub, app stores and live sites. Nothing tied it all
-together in one place a recruiter can browse in two minutes.
+G.R.F. Dalley & Partners, a Nigerian commercial law firm established in 1962, needed a modern
+website that presents its practice areas, industries and people, and makes it easy for
+businesses to start a conversation with the firm.
 
 ## My role
 
-Sole developer: product spec, backend, frontend, deployment.
+Design and front-end development.
 
 ## Stack
 
-React, TypeScript, Vite and Tailwind CSS on the frontend; Python, FastAPI, SQLAlchemy, Alembic
-and PostgreSQL on the backend. Hosted on Vercel (site and admin) and Render, with Neon Postgres.
+React and Vite, hosted on Render.
 
 ## What I built
 
-- A FastAPI service that serves all site content over a versioned REST API.
-- A React single-page site that loads every section from that API, pre-rendered for SEO.
-- An admin panel to edit projects, experience and skills without code changes.
-- A contact form with spam protection and email alerts.
+- Home, About, Industry, Practice, People, Insights and Contact pages.
+- Practice-area pages covering corporate and commercial, litigation, banking and finance,
+  arbitration, technology and IP, and aviation.
+- A consent banner that keeps optional analytics and embeds off until the visitor allows them.
 
 ## Results
 
-Live at adeloyetomiwa.vercel.app.
+Live at grfdalleyandpartners.onrender.com.
+"""
+
+GAINESVILLE_BODY = """\
+## Problem
+
+Gainesville Energy Services provides marine logistics, power and gas pipeline services to
+Nigeria's oil and gas industry. It needed a credible website that explains its three service
+lines, its safety record and how clients engage it, and that collects quote requests.
+
+## My role
+
+Design and front-end development.
+
+## Stack
+
+Astro, hosted on Netlify.
+
+## What I built
+
+- Service pages for marine logistics, power and gas pipelines.
+- Industries, HSE and compliance, and "work with us" pages, with key company figures.
+- A "Request a quote" flow and a five-step engagement overview.
+
+## Results
+
+Preview live at gainesville-energy-preview.netlify.app.
 """
 
 PROJECTS: list[dict[str, Any]] = [
+    {
+        "slug": "cryptware-systems",
+        "title": "Cryptware Systems",
+        "summary": (
+            "Official website of an NRS-licensed e-invoicing integrator: e-invoicing API, "
+            "security services, verifiable credentials and the e-Invoicely app."
+        ),
+        "body": CRYPTWARE_BODY,
+        "role": "Technical Lead, Cryptware Systems Limited",
+        "tech_stack": ["React", "Vite", "E-invoicing", "NRS compliance"],
+        "live_url": "https://cryptwaresystems.com",
+        "repo_url": None,
+        "images": ["/work/cryptware.webp"],
+        "metrics": [],
+        "featured": True,
+        "start_date": date(2026, 6, 1),
+        "end_date": None,
+    },
     {
         "slug": "hi-credit",
         "title": "Hi Credit",
@@ -252,56 +300,49 @@ PROJECTS: list[dict[str, Any]] = [
         ),
         "body": SL_GYM_BODY,
         "role": "Full-stack developer",
-        "tech_stack": ["Python", "Flask", "MySQL", "PostgreSQL"],
-        "live_url": "https://slgymfit.alwaysdata.net",
+        "tech_stack": ["Python", "Flask", "React", "MySQL", "PostgreSQL"],
+        "live_url": "https://speedlord.pythonanywhere.com",
         "repo_url": None,
-        "images": [],
+        "images": ["/work/sl-gym.webp"],
         "metrics": [],
         "featured": True,
         "start_date": None,
         "end_date": None,
     },
     {
-        "slug": "ek-hub-store",
-        "title": "EK-Hub Store",
+        "slug": "grf-dalley-and-partners",
+        "title": "G.R.F. Dalley & Partners",
         "summary": (
-            "Gadgets and home appliances store: built on Python/Flask with secure checkout, then "
-            "moved to WordPress/WooCommerce so the team runs it themselves."
+            "Website for a Nigerian commercial law firm founded in 1962: practice areas, "
+            "industries, people, insights and a consent-first cookie banner."
         ),
-        "body": EK_HUB_BODY,
-        "role": "Full-Stack Web Developer, AtGlobal Marketing Limited",
-        "tech_stack": ["Python", "Flask", "WordPress", "WooCommerce"],
-        "live_url": "https://ekhubstore.com",
+        "body": GRF_DALLEY_BODY,
+        "role": "Design and front-end development",
+        "tech_stack": ["React", "Vite", "Render"],
+        "live_url": "https://grfdalleyandpartners.onrender.com",
         "repo_url": None,
-        "images": ["/work/ek-hub.webp"],
-        "metrics": ["25% increase in customer engagement in the first month"],
-        "featured": True,
-        "start_date": date(2024, 9, 1),
-        "end_date": date(2025, 7, 31),
-    },
-    {
-        "slug": "portfolio",
-        "title": "This portfolio",
-        "summary": (
-            "This site: a React + TypeScript frontend on a FastAPI and PostgreSQL backend, "
-            "with an admin panel and a spam-protected contact form."
-        ),
-        "body": PORTFOLIO_BODY,
-        "role": "Sole developer",
-        "tech_stack": [
-            "React",
-            "TypeScript",
-            "Tailwind CSS",
-            "FastAPI",
-            "SQLAlchemy",
-            "PostgreSQL",
-        ],
-        "live_url": "https://adeloyetomiwa.vercel.app",
-        "repo_url": "https://github.com/AdeloyeTomiwa/portfolio",
-        "images": ["/work/portfolio.webp"],
+        "images": ["/work/grf-dalley.webp"],
         "metrics": [],
         "featured": False,
-        "start_date": date(2026, 11, 1),
+        "start_date": None,
+        "end_date": None,
+    },
+    {
+        "slug": "gainesville-energy",
+        "title": "Gainesville Energy Services",
+        "summary": (
+            "Website for an oil and gas services company: marine logistics, power and gas "
+            "pipeline services, HSE and compliance, and quote requests."
+        ),
+        "body": GAINESVILLE_BODY,
+        "role": "Design and front-end development",
+        "tech_stack": ["Astro", "Netlify"],
+        "live_url": "https://gainesville-energy-preview.netlify.app",
+        "repo_url": None,
+        "images": ["/work/gainesville.webp"],
+        "metrics": [],
+        "featured": False,
+        "start_date": None,
         "end_date": None,
     },
 ]

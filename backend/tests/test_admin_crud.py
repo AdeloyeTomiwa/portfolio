@@ -126,8 +126,8 @@ def test_update_rejects_null_for_required_field(
 def test_update_checks_dates_against_stored_values(
     client: TestClient, seeded: Session, auth_headers: dict[str, str]
 ) -> None:
-    project = seeded.scalars(select(Project).where(Project.slug == "ek-hub-store")).one()
-    # Stored start_date is 2024-09-01; sending only an earlier end_date must fail.
+    project = seeded.scalars(select(Project).where(Project.slug == "hi-credit")).one()
+    # Stored start_date is 2025-08-01; sending only an earlier end_date must fail.
     res = client.put(
         f"{ADMIN}/projects/{project.id}", json={"end_date": "2020-01-01"}, headers=auth_headers
     )

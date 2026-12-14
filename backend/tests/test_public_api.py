@@ -16,7 +16,7 @@ PUBLIC_ENDPOINTS = [
     "/profile",
     "/stats",
     "/projects",
-    "/projects/ek-hub-store",
+    "/projects/hi-credit",
     "/experience",
     "/skills",
     "/education",
@@ -87,12 +87,12 @@ def test_projects_list_hides_invisible(client: TestClient, seeded: Session) -> N
 
 
 def test_project_detail_includes_case_study(client: TestClient, seeded: Session) -> None:
-    res = client.get(f"{API}/projects/ek-hub-store")
+    res = client.get(f"{API}/projects/hi-credit")
     assert res.status_code == 200
     body = res.json()
-    assert body["title"] == "EK-Hub Store"
+    assert body["title"] == "Hi Credit"
     assert "## Results" in body["body"]
-    assert body["metrics"] == ["25% increase in customer engagement in the first month"]
+    assert body["metrics"][0] == "1M+ downloads, rated 4.3 from about 153K reviews"
 
 
 def test_project_detail_unknown_slug_404(client: TestClient, seeded: Session) -> None:

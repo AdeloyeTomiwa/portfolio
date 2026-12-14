@@ -81,7 +81,14 @@ def test_seeded_content_matches_cv(db: Session) -> None:
     assert {"AtGlobal Marketing Limited", "Folbim High School"} <= tech
 
     slugs = {p.slug for p in db.scalars(select(Project))}
-    assert slugs == {"hi-credit", "veer", "sl-gym-fit", "ek-hub-store", "portfolio"}
+    assert slugs == {
+        "cryptware-systems",
+        "hi-credit",
+        "veer",
+        "sl-gym-fit",
+        "grf-dalley-and-partners",
+        "gainesville-energy",
+    }
     for p in db.scalars(select(Project)):
         for heading in ("## Problem", "## My role", "## Stack", "## What I built", "## Results"):
             assert heading in p.body, f"{p.slug} body is missing {heading}"
