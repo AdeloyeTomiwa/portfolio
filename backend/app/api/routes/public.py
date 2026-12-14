@@ -1,4 +1,5 @@
-"""Public read endpoints: /profile, /stats, /projects, /experience, /skills, /education."""
+"""Public read endpoints: /profile, /stats, /projects, /experience, /skills, /education,
+/testimonials."""
 
 from fastapi import APIRouter, Depends, HTTPException, status
 
@@ -12,6 +13,7 @@ from app.schemas import (
     SkillGroup,
     SkillRead,
     StatRead,
+    TestimonialRead,
 )
 from app.services import content
 
@@ -63,3 +65,8 @@ def list_skills(db: DbSession) -> list[SkillGroup]:
 @router.get("/education", response_model=list[EducationRead])
 def list_education(db: DbSession) -> list[EducationRead]:
     return [EducationRead.model_validate(e) for e in content.list_education(db)]
+
+
+@router.get("/testimonials", response_model=list[TestimonialRead])
+def list_testimonials(db: DbSession) -> list[TestimonialRead]:
+    return [TestimonialRead.model_validate(t) for t in content.list_testimonials(db)]

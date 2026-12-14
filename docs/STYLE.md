@@ -79,6 +79,14 @@ in `e2e/a11y.spec.ts`.
   purple→yellow ring with a soft glow (120 / 160 / 176 px).
 - **Projects:** 2-column card grid from 601 px, 1 column below, gap 12 px.
 - **Experience:** vertical timeline; tech roles get a yellow dot, others a hollow one.
+- **Testimonials** (after Experience): one column of cards, each with the person's photo
+  (initials if none), name, "title, company", how we worked together, their words, the month
+  and a "View on LinkedIn" link so visitors can verify them. The section and its nav/footer
+  links only appear once a visible testimonial exists; add real ones in the admin only.
+- **Recommend my work** (`/recommend`, linked from the footer, contact and testimonials
+  sections): people submit their own testimonial (name, title, company, relationship, words,
+  LinkedIn, private email, consent). Honeypot + Turnstile + 3/hour/IP. It arrives hidden, the
+  owner is emailed, and it goes live when made visible in Admin > Testimonials.
 - **Footer:** hairline, uppercase link row + social icons, then "© year {name}" and the
   SpeedLord mark.
 - Breakpoints: `sm` 601 px, `lg` 1001 px. Anchor offset = header height + 12 px.

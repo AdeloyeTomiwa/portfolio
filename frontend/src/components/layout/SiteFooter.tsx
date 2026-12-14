@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 
-import { apiUrl, useProfile } from '@/api'
+import { apiUrl, useProfile, useTestimonials } from '@/api'
 import { Container, LogoMark, SocialIcon } from '@/components/ui'
 import { track } from '@/lib/analytics'
 import { socialLinks } from '@/lib/socials'
@@ -8,6 +8,7 @@ import { socialLinks } from '@/lib/socials'
 /** Footer (STYLE.md §3): uppercase section links and social icons, then the copyright line. */
 export function SiteFooter() {
   const { data: profile } = useProfile()
+  const { data: testimonials } = useTestimonials()
   const socials = socialLinks(profile)
   const year = new Date().getFullYear()
 
@@ -19,6 +20,9 @@ export function SiteFooter() {
             <ul className="flex flex-wrap gap-x-6 gap-y-2">
               <FooterLink href="/#projects">Projects</FooterLink>
               <FooterLink href="/#experience">Experience</FooterLink>
+              {Boolean(testimonials?.length) && (
+                <FooterLink href="/#testimonials">Testimonials</FooterLink>
+              )}
               <FooterLink href="/#skills">Skills</FooterLink>
               <FooterLink
                 href="/#contact"
@@ -26,6 +30,7 @@ export function SiteFooter() {
               >
                 Contact
               </FooterLink>
+              <FooterLink href="/recommend">Recommend me</FooterLink>
               {profile?.cv_url && (
                 <FooterLink
                   href={apiUrl('/cv')}

@@ -13,6 +13,9 @@ import type {
   ProjectSummary,
   SkillGroup,
   Stat,
+  Testimonial,
+  TestimonialSubmission,
+  TestimonialSubmissionResponse,
 } from './types'
 
 export const queryKeys = {
@@ -24,6 +27,7 @@ export const queryKeys = {
   experience: ['experience'] as const,
   skills: ['skills'] as const,
   education: ['education'] as const,
+  testimonials: ['testimonials'] as const,
 }
 
 export const useHealth = () =>
@@ -74,6 +78,20 @@ export const useEducation = () =>
   useQuery({
     queryKey: queryKeys.education,
     queryFn: ({ signal }) => apiGet<Education[]>('/education', signal),
+  })
+
+export const useTestimonials = () =>
+  useQuery({
+    queryKey: queryKeys.testimonials,
+    queryFn: ({ signal }) => apiGet<Testimonial[]>('/testimonials', signal),
+  })
+
+/** POST /testimonials: saved hidden until the owner approves it. Never retried automatically. */
+export const useSubmitTestimonial = () =>
+  useMutation({
+    mutationFn: (body: TestimonialSubmission) =>
+      apiPost<TestimonialSubmissionResponse>('/testimonials', body),
+    retry: false,
   })
 
 /** POST /contact. Never retried automatically: a retry could send the message twice. */

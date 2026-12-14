@@ -6,7 +6,7 @@ from itertools import groupby
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
-from app.models import Education, Experience, Profile, Project, Skill, Stat
+from app.models import Education, Experience, Profile, Project, Skill, Stat, Testimonial
 
 
 def get_profile(db: Session) -> Profile | None:
@@ -64,5 +64,14 @@ def list_skill_groups(db: Session) -> list[tuple[str, list[Skill]]]:
 def list_education(db: Session) -> Sequence[Education]:
     stmt = (
         select(Education).where(Education.visible.is_(True)).order_by(Education.order, Education.id)
+    )
+    return db.scalars(stmt).all()
+
+
+def list_testimonials(db: Session) -> Sequence[Testimonial]:
+    stmt = (
+        select(Testimonial)
+        .where(Testimonial.visible.is_(True))
+        .order_by(Testimonial.order, Testimonial.id)
     )
     return db.scalars(stmt).all()

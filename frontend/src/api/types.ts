@@ -85,6 +85,36 @@ export interface Education extends ReadMeta, Ordered {
   end_date: string | null
 }
 
+/** A recommendation from a real colleague or client. `profile_url` lets visitors verify them. */
+export interface Testimonial extends ReadMeta, Ordered {
+  name: string
+  role: string
+  company: string | null
+  relationship: string | null
+  quote: string
+  photo_url: string | null
+  profile_url: string | null
+  given_on: string | null
+}
+
+/** POST /testimonials body (public "Recommend my work" form). Mirrors TestimonialSubmission. */
+export interface TestimonialSubmission {
+  name: string
+  role: string
+  company: string | null
+  relationship: string | null
+  quote: string
+  profile_url: string
+  email: string
+  consent: true
+  website_url?: string
+  turnstile_token?: string | null
+}
+
+export interface TestimonialSubmissionResponse {
+  detail: string
+}
+
 export type ContactTopic = 'Full-time role' | 'Freelance project' | 'Collaboration' | 'Other'
 
 /** POST /contact body. Mirrors backend ContactRequest. */

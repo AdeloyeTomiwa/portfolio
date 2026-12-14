@@ -8,6 +8,7 @@ from app.schemas.contact import (
 )
 from app.schemas.content import (
     AdminProfileRead,
+    AdminTestimonialRead,
     EducationCreate,
     EducationRead,
     EducationUpdate,
@@ -28,10 +29,14 @@ from app.schemas.content import (
     StatCreate,
     StatRead,
     StatUpdate,
+    TestimonialCreate,
+    TestimonialRead,
+    TestimonialUpdate,
 )
 
 __all__ = [
     "AdminProfileRead",
+    "AdminTestimonialRead",
     "AdminUserCreate",
     "AdminUserRead",
     "AdminUserUpdate",
@@ -60,4 +65,7 @@ __all__ = [
     "StatCreate",
     "StatRead",
     "StatUpdate",
+    "TestimonialCreate",
+    "TestimonialRead",
+    "TestimonialUpdate",
 ]

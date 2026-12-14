@@ -8,6 +8,7 @@ import { AuthProvider } from './auth/AuthProvider'
 import { ToastProvider } from './components/ToastProvider'
 import { DashboardPage } from './pages/DashboardPage'
 import { EducationPage } from './pages/EducationPage'
+import { TestimonialsPage } from './pages/TestimonialsPage'
 import { ExperiencePage } from './pages/ExperiencePage'
 import { LoginPage } from './pages/LoginPage'
 import { MessagesPage } from './pages/MessagesPage'
@@ -35,6 +36,7 @@ export default function AdminApp() {
             <Route path="experience" element={<ExperiencePage />} />
             <Route path="skills" element={<SkillsPage />} />
             <Route path="education" element={<EducationPage />} />
+            <Route path="testimonials" element={<TestimonialsPage />} />
             <Route path="messages" element={<MessagesPage />} />
             <Route path="*" element={<NotFoundPage />} />
           </Route>
