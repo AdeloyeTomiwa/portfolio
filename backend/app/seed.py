@@ -233,6 +233,33 @@ Astro, hosted on Netlify.
 Preview live at gainesville-energy-preview.netlify.app.
 """
 
+HEALTHBRIDGE_BODY = """\
+## Problem
+
+HealthBridge Leicester CIC is a not-for-profit community health organisation in Leicester, UK.
+It needed a website that explains its programmes to residents, especially underserved and
+multilingual communities, and makes it easy to refer someone, get support or get involved.
+
+## My role
+
+Design and front-end development.
+
+## Stack
+
+React Router (framework mode), Vite and Tailwind CSS.
+
+## What I built
+
+- About, Programmes, Impact, Get Involved, Blog and Contact pages.
+- Programme pages for Nurture Leicester (postnatal peer support), Women's Health Circle,
+  Recovery Companion and the upcoming Health Hub Leicester.
+- "Refer Someone" and "Get Support" calls to action, with accessible, skip-linked navigation.
+
+## Results
+
+Live at healthbridgeleicester.org.
+"""
+
 PROJECTS: list[dict[str, Any]] = [
     {
         "slug": "cryptware-systems",
@@ -340,6 +367,24 @@ PROJECTS: list[dict[str, Any]] = [
         "live_url": "https://gainesville-energy-preview.netlify.app",
         "repo_url": None,
         "images": ["/work/gainesville.webp"],
+        "metrics": [],
+        "featured": False,
+        "start_date": None,
+        "end_date": None,
+    },
+    {
+        "slug": "healthbridge-leicester",
+        "title": "HealthBridge Leicester",
+        "summary": (
+            "Website for a Leicester community health CIC: postnatal, women's wellbeing and "
+            "recovery programmes, referrals and ways to get involved."
+        ),
+        "body": HEALTHBRIDGE_BODY,
+        "role": "Design and front-end development",
+        "tech_stack": ["React Router", "Vite", "Tailwind CSS"],
+        "live_url": "https://healthbridgeleicester.org",
+        "repo_url": None,
+        "images": ["/work/healthbridge.webp"],
         "metrics": [],
         "featured": False,
         "start_date": None,

@@ -88,6 +88,7 @@ def test_seeded_content_matches_cv(db: Session) -> None:
         "sl-gym-fit",
         "grf-dalley-and-partners",
         "gainesville-energy",
+        "healthbridge-leicester",
     }
     for p in db.scalars(select(Project)):
         for heading in ("## Problem", "## My role", "## Stack", "## What I built", "## Results"):
