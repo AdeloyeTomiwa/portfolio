@@ -11,7 +11,6 @@ from app.models.content import (
     Project,
     Skill,
     Stat,
-    Testimonial,
 )
 
 __all__ = [
@@ -26,5 +25,4 @@ __all__ = [
     "Project",
     "Skill",
     "Stat",
-    "Testimonial",
 ]

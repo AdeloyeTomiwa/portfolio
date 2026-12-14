@@ -1,11 +1,11 @@
 /** Admin API: typed calls and TanStack Query hooks. Every call goes through the auth context. */
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 
-import type { Education, Experience, Profile, Project, Skill, Stat, Testimonial } from '@/api'
+import type { Education, Experience, Profile, Project, Skill, Stat } from '@/api'
 
 import { useAuth } from './auth/authContext'
 
-export type Resource = 'stats' | 'projects' | 'experience' | 'skills' | 'education' | 'testimonials'
+export type Resource = 'stats' | 'projects' | 'experience' | 'skills' | 'education'
 
 export interface ResourceRow {
   id: number
@@ -19,13 +19,6 @@ export interface ResourceTypes {
   experience: Experience
   skills: Skill
   education: Education
-  testimonials: AdminTestimonial
-}
-
-/** Admin view adds the submitter's private email and whether it came from /recommend. */
-export interface AdminTestimonial extends Testimonial {
-  email: string | null
-  submitted: boolean
 }
 
 export interface AdminProfile extends Profile {
@@ -68,7 +61,6 @@ const PUBLIC_KEYS: Record<Resource | 'profile', string> = {
   experience: 'experience',
   skills: 'skills',
   education: 'education',
-  testimonials: 'testimonials',
   profile: 'profile',
 }
 

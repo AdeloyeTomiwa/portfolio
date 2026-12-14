@@ -96,21 +96,3 @@ class Education(IdMixin, TimestampMixin, OrderedMixin, Base):
     )
     start_date: Mapped[date | None] = mapped_column(Date)
     end_date: Mapped[date | None] = mapped_column(Date)
-
-
-class Testimonial(IdMixin, TimestampMixin, OrderedMixin, Base):
-    """A recommendation from a real colleague or client, with a link so visitors can verify them."""
-
-    __tablename__ = "testimonials"
-
-    name: Mapped[str] = mapped_column(String(120))
-    role: Mapped[str] = mapped_column(String(160))  # e.g. "Engineering Manager"
-    company: Mapped[str | None] = mapped_column(String(160))
-    relationship: Mapped[str | None] = mapped_column(String(160))  # e.g. "Managed me at Crestbeam"
-    quote: Mapped[str] = mapped_column(Text)
-    photo_url: Mapped[str | None] = mapped_column(String(500))
-    profile_url: Mapped[str | None] = mapped_column(String(500))  # LinkedIn or similar
-    given_on: Mapped[date | None] = mapped_column(Date)
-    # Set by the public "Recommend my work" form: never shown publicly, only in the admin.
-    email: Mapped[str | None] = mapped_column(String(254))
-    submitted: Mapped[bool] = mapped_column(Boolean, default=False, server_default=false())

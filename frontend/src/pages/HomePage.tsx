@@ -6,7 +6,6 @@ import { EducationSection } from '@/components/home/EducationSection'
 import { ExperienceSection } from '@/components/home/ExperienceSection'
 import { Hero } from '@/components/home/Hero'
 import { SkillsSection } from '@/components/home/SkillsSection'
-import { TestimonialsSection } from '@/components/home/TestimonialsSection'
 import { TechStrip } from '@/components/home/TechStrip'
 import { ProjectsSection } from '@/components/projects/ProjectsSection'
 import { HydrationBoundary } from '@/components/HydrationBoundary'
@@ -42,9 +41,6 @@ export default function HomePage() {
       </HydrationBoundary>
       <HydrationBoundary>
         <ExperienceSection />
-      </HydrationBoundary>
-      <HydrationBoundary>
-        <TestimonialsSection />
       </HydrationBoundary>
       <HydrationBoundary>
         <SkillsSection />

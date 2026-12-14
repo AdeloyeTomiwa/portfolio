@@ -58,13 +58,6 @@ for (const theme of THEMES) {
       await expectNoViolations(page)
     })
 
-    test('recommend page with errors', async ({ page }) => {
-      await open(page, '/recommend', theme)
-      await page.getByRole('button', { name: 'Send recommendation' }).click()
-      await expect(page.locator('[aria-invalid=true]').first()).toBeVisible()
-      await expectNoViolations(page)
-    })
-
     test('admin login', async ({ page }) => {
       await open(page, '/admin/login', theme)
       await expectNoViolations(page)

@@ -1,24 +1,20 @@
 import { type KeyboardEvent, useCallback, useEffect, useRef, useState } from 'react'
 
-import { apiUrl, useProfile, useTestimonials } from '@/api'
+import { apiUrl, useProfile } from '@/api'
 import { Button, Container, Logo, ThemeSwitch } from '@/components/ui'
 import { useActiveSection } from '@/hooks/useActiveSection'
 import { useScrolled } from '@/hooks/useScrolled'
 import { track } from '@/lib/analytics'
 import { cx } from '@/lib/cx'
 
-const BASE_LINKS = [
+const NAV_LINKS = [
   { id: 'projects', label: 'Projects' },
   { id: 'experience', label: 'Experience' },
   { id: 'skills', label: 'Skills' },
   { id: 'contact', label: 'Contact' },
-]
-/** "Testimonials" joins the nav (after Experience, in page order) once there are any. */
-const WITH_TESTIMONIALS = [
-  ...BASE_LINKS.slice(0, 2),
-  { id: 'testimonials', label: 'Testimonials' },
-  ...BASE_LINKS.slice(2),
-]
+] as const
+
+const SECTION_IDS = NAV_LINKS.map((l) => l.id)
 const CV_URL = apiUrl('/cv')
 const FOCUSABLE = 'a[href], button:not([disabled])'
 
@@ -28,9 +24,7 @@ const FOCUSABLE = 'a[href], button:not([disabled])'
  */
 export function SiteHeader() {
   const scrolled = useScrolled()
-  const { data: testimonials } = useTestimonials()
-  const NAV_LINKS = testimonials?.length ? WITH_TESTIMONIALS : BASE_LINKS
-  const active = useActiveSection(NAV_LINKS.map((l) => l.id))
+  const active = useActiveSection(SECTION_IDS)
   const { data: profile } = useProfile()
   const hasCv = Boolean(profile?.cv_url)
 

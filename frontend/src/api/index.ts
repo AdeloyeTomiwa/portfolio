@@ -19,7 +19,5 @@ export {
   useSendContact,
   useSkills,
   useStats,
-  useSubmitTestimonial,
-  useTestimonials,
 } from './queries'
 export type * from './types'

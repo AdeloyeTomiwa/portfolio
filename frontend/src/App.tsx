@@ -4,8 +4,7 @@ import { Route, Routes } from 'react-router-dom'
 import { SiteLayout } from './components/layout/SiteLayout.tsx'
 import { Background3D } from './components/ui/Background3D.tsx'
 import NotFoundPage from './pages/NotFoundPage.tsx'
-import { PageFallback } from './components/layout/PageFallback'
-import { AdminApp, HomePage, ProjectDetailPage, RecommendPage, StyleguidePage } from './routes.ts'
+import { AdminApp, HomePage, ProjectDetailPage, StyleguidePage } from './routes.ts'
 
 export default function App() {
   return (
@@ -15,14 +14,6 @@ export default function App() {
         <Route element={<SiteLayout />}>
           <Route path="/" element={<HomePage />} />
           <Route path="/projects/:slug" element={<ProjectDetailPage />} />
-          <Route
-            path="/recommend"
-            element={
-              <Suspense fallback={<PageFallback />}>
-                <RecommendPage />
-              </Suspense>
-            }
-          />
           <Route path="*" element={<NotFoundPage />} />
         </Route>
         <Route

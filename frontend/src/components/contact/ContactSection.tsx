@@ -52,15 +52,6 @@ export function ContactSection() {
             Prefer email? Write to <ProtectedEmail email={profile.email} />
           </p>
         )}
-        <p className="-mt-2 mb-5 text-[15px] text-ink-3">
-          Worked with me before?{' '}
-          <a
-            href="/recommend"
-            className="text-accent-ink underline underline-offset-4 hover:decoration-2"
-          >
-            Recommend my work
-          </a>
-        </p>
         <div className="rounded-card bg-surface p-4 shadow-card sm:p-6">
           {near ? (
             <Suspense fallback={<FormSkeleton />}>

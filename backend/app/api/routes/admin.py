@@ -14,12 +14,10 @@ from app.models import (
     Project,
     Skill,
     Stat,
-    Testimonial,
 )
 from app.models.base import Base
 from app.schemas import (
     AdminProfileRead,
-    AdminTestimonialRead,
     ContactMessageRead,
     ContactMessageUpdate,
     EducationCreate,
@@ -39,8 +37,6 @@ from app.schemas import (
     StatCreate,
     StatRead,
     StatUpdate,
-    TestimonialCreate,
-    TestimonialUpdate,
 )
 from app.schemas.common import ReorderRequest
 from app.services import content, crud, messages
@@ -105,7 +101,6 @@ for _name, _model, _create, _update, _read in [
     ("experience", Experience, ExperienceCreate, ExperienceUpdate, ExperienceRead),
     ("skills", Skill, SkillCreate, SkillUpdate, SkillRead),
     ("education", Education, EducationCreate, EducationUpdate, EducationRead),
-    ("testimonials", Testimonial, TestimonialCreate, TestimonialUpdate, AdminTestimonialRead),
 ]:
     router.include_router(_crud_router(_name, _model, _create, _update, _read))
 

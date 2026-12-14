@@ -14,7 +14,6 @@ const NAV = [
   { to: '/admin/experience', label: 'Experience' },
   { to: '/admin/skills', label: 'Skills' },
   { to: '/admin/education', label: 'Education' },
-  { to: '/admin/testimonials', label: 'Testimonials' },
   { to: '/admin/messages', label: 'Messages' },
 ] as const
 

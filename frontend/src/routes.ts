@@ -14,7 +14,6 @@ export const ProjectDetailPage = lazyPage(
 
 // Never pre-rendered: plain React.lazy. The admin is one chunk visitors never download.
 export const StyleguidePage = lazy(() => import('./pages/StyleguidePage.tsx'))
-export const RecommendPage = lazy(() => import('./pages/RecommendPage.tsx'))
 export const AdminApp = lazy(() => import('./admin/AdminApp.tsx'))
 
 /** Pre-rendered routes that need a lazy module loaded before hydration. */

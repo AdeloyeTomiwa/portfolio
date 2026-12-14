@@ -47,7 +47,6 @@ class Settings(BaseSettings):
 
     # Contact form (PRD FR-3, FR-4, FR-15).
     contact_rate_limit: str = "5/hour"
-    testimonial_rate_limit: str = "3/hour"
     # Cloudflare Turnstile secret. Unset = verification skipped (local dev only).
     turnstile_secret: SecretStr | None = None
     # Key for the HMAC-SHA256 of visitor IPs. Falls back to JWT_SECRET when unset.
